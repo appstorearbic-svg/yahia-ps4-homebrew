@@ -87,6 +87,29 @@ static bool safeMemberPath(const wchar_t *name)
     return true;
 }
 
+static std::string describeMemberName(const wchar_t *name)
+{
+    if (name == NULL || name[0] == 0)
+        return "<فارغ>";
+    std::string out;
+    const size_t length = wideLength(name, 1024);
+    for (size_t i = 0; i < length && i < 120; ++i)
+    {
+        const unsigned int ch = static_cast<unsigned int>(name[i]);
+        if (ch >= 0x20 && ch <= 0x7e && ch != L'[' && ch != L']')
+            out.push_back(static_cast<char>(ch));
+        else
+        {
+            char code[16];
+            snprintf(code, sizeof(code), "[U+%04X]", ch);
+            out += code;
+        }
+    }
+    if (length > 120)
+        out += "...";
+    return out;
+}
+
 static void setError(std::string *error, const char *message)
 {
     if (error != NULL)
@@ -185,7 +208,12 @@ bool extractRarArchive(const std::string &archivePath,
         }
         if (!safeMemberPath(header.FileNameW))
         {
-            setError(error, "تم رفض اسم ملف أو مسار غير آمن داخل أرشيف RAR");
+            char details[96];
+            snprintf(details, sizeof(details), " flags=0x%X attr=0%o redir=%u",
+                     header.Flags, header.FileAttr, header.RedirType);
+            if (error != NULL)
+                *error = "تم رفض اسم ملف أو مسار غير آمن داخل أرشيف RAR: " +
+                         describeMemberName(header.FileNameW) + details;
             RARCloseArchive(archive);
             return false;
         }
