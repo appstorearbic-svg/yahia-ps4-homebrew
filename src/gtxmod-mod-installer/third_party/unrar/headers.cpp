@@ -3,6 +3,7 @@
 void FileHeader::Reset(size_t SubDataSize)
 {
   SubData.resize(SubDataSize);
+  GTXRawName.clear();
   BaseBlock::Reset();
   FileHash.Init(HASH_NONE);
   mtime.Reset();

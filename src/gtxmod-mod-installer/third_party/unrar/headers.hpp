@@ -198,6 +198,7 @@ struct FileHeader:BlockHeader
     uint SubFlags;
   };
   std::wstring FileName;
+  std::string GTXRawName;
 
   std::vector<byte> SubData;
 

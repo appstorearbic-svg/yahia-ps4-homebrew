@@ -912,6 +912,7 @@ size_t Archive::ReadHeader50()
         if (ReadNameSize>0) // Can't refer to str[0] below if str.size()==0.
           Raw.GetB((byte *)&FileName[0],ReadNameSize);
 
+        hd->GTXRawName=FileName;
         UtfToWide(FileName.data(),hd->FileName);
         // Some console toolchains can fail to populate the wide name from an
         // otherwise valid RAR5 UTF-8 header. Preserve unambiguous printable

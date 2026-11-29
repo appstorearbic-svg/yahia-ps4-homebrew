@@ -158,7 +158,7 @@ static void drawSearch(){
     animatedBG();proHeader();
     box(100,150,1720,110,Color{10,25,47},PCYAN);
     box(100,150,6,110,PCYAN,PCYAN);
-    if(searchQuery.empty())smart(gScene,"اكتب اسم المود أو الكود",1780,220,MUTED);else text(gScene,gEn,searchQuery.c_str(),120,185,WHITE);
+    if(searchQuery.empty())smart(gScene,"اكتب اسم المود أو الكود",1780,220,MUTED);else text(gScene,gEn,searchQuery.c_str(),120,198,Color{72,255,112});
     int cols=9,kw=180,kh=92,gx=100,gy=300;
     for(int i=0;i<searchKeyCount();++i){
         int r=i/cols,c=i%cols;
