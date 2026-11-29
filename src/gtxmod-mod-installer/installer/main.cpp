@@ -298,7 +298,13 @@ static void drawResult(){
     box(55,145,1465,720,DEEP,{29,99,208});
     smart(gScene,installError.empty()?"اكتمل التثبيت":"تعذر إكمال التثبيت",1800,235,WHITE);
     int y=330;for(const auto&r:installResults){box(190,y-38,1200,62,ROW,r.ok?GREEN:BAD);smart(gScene,r.text,1700,y,r.ok?GREEN:BAD);y+=78;if(y>710)break;}
-    if(!installError.empty())smart(gScene,crop(installError,75),1750,770,BAD);else smart(gScene,"تم حفظ سجل المود للحذف في /data/GTXMOD/installed.db",1750,770,BLUE);
+    if(!installError.empty()){
+        const size_t detailAt=installError.find(": ");
+        if(detailAt!=std::string::npos){
+            smart(gScene,crop(installError.substr(0,detailAt),160),1750,748,BAD);
+            smart(gScene,crop(std::string("العضو: ")+installError.substr(detailAt+2),150),1750,815,WHITE);
+        }else smart(gScene,crop(installError,160),1750,780,BAD);
+    }else smart(gScene,"تم حفظ سجل المود للحذف في /data/GTXMOD/installed.db",1750,770,BLUE);
     smart(gScene,"O رجوع إلى شاشة الخيارات",1750,900,WHITE);
 }
 static const int PDX[8]={0,1,1,1,0,-1,-1,-1}, PDY[8]={-1,-1,0,1,1,1,0,-1};
