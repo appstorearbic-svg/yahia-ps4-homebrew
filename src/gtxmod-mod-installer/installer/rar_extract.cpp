@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <string>
+#include <errno.h>
+#include <sys/stat.h>
 
 /*
 UnRAR source code may be used in any software to handle RAR archives without
@@ -106,6 +108,43 @@ static bool narrowAsciiToWide(const char *name, std::wstring &output)
         if (ch < 0x20 || ch >= 0x7f)
             return false;
         output.push_back(static_cast<wchar_t>(ch));
+    }
+    return true;
+}
+
+static bool buildAsciiMemberDestination(const std::string &root,
+                                        const wchar_t *member,
+                                        std::string &fullPath)
+{
+    const size_t length = wideLength(member, 1024);
+    if (length == 0 || length >= 1024)
+        return false;
+    fullPath = root;
+    if (fullPath.empty() || fullPath.back() != '/')
+        fullPath.push_back('/');
+    for (size_t i = 0; i < length; ++i)
+    {
+        const wchar_t ch = member[i];
+        if (ch == L'/' || ch == L'\\')
+        {
+            if (fullPath.back() != '/')
+            {
+                struct stat st;
+                if (mkdir(fullPath.c_str(), 0777) != 0 && errno != EEXIST)
+                    return false;
+                if (stat(fullPath.c_str(), &st) != 0 || !S_ISDIR(st.st_mode))
+                    return false;
+                fullPath.push_back('/');
+            }
+        }
+        else
+        {
+            if (ch < 0x20 || ch >= 0x7f)
+                return false;
+            fullPath.push_back(static_cast<char>(ch));
+        }
+        if (fullPath.size() > 1023)
+            return false;
     }
     return true;
 }
@@ -264,6 +303,7 @@ bool extractRarArchive(const std::string &archivePath,
         std::wstring narrowFallback;
         char internalAsciiName[1024] = {0};
         const wchar_t *memberName = header.FileNameW;
+        bool usedFallbackName = false;
         bool memberPathSafe = false;
         if (wideLength(memberName, 1024) != 0)
             memberPathSafe = safeMemberPath(memberName);
@@ -277,11 +317,13 @@ bool extractRarArchive(const std::string &archivePath,
                  narrowAsciiToWide(internalAsciiName, narrowFallback))
         {
             memberName = narrowFallback.c_str();
+            usedFallbackName = true;
             memberPathSafe = safeMemberPath(memberName);
         }
         else if (narrowAsciiToWide(header.FileName, narrowFallback))
         {
             memberName = narrowFallback.c_str();
+            usedFallbackName = true;
             memberPathSafe = safeMemberPath(memberName);
         }
         if (!memberPathSafe)
@@ -312,10 +354,29 @@ bool extractRarArchive(const std::string &archivePath,
             totalBytes += fileBytes;
         }
 
-        const int processResult = isDirectory
-            ? RARProcessFile(archive, RAR_SKIP, NULL, NULL)
-            : RARProcessFileW(archive, RAR_EXTRACT,
-                              const_cast<wchar_t *>(destinationWide.c_str()), NULL);
+        int processResult;
+        if (isDirectory)
+            processResult = RARProcessFile(archive, RAR_SKIP, NULL, NULL);
+        else if (usedFallbackName)
+        {
+            std::string fullMemberPath;
+            std::wstring fullMemberPathWide;
+            if (!buildAsciiMemberDestination(destination, memberName, fullMemberPath) ||
+                !toWideAscii(fullMemberPath, fullMemberPathWide))
+            {
+                setError(error, "تعذر إنشاء مسار آمن لعضو RAR");
+                RARCloseArchive(archive);
+                return false;
+            }
+            // The wide header may be empty even though the raw ASCII name was
+            // recovered. Passing the full destination name makes UnRAR write
+            // the validated member instead of silently skipping it.
+            processResult = RARProcessFileW(archive, RAR_EXTRACT, NULL,
+                                             const_cast<wchar_t *>(fullMemberPathWide.c_str()));
+        }
+        else
+            processResult = RARProcessFileW(archive, RAR_EXTRACT,
+                                             const_cast<wchar_t *>(destinationWide.c_str()), NULL);
         if (processResult != ERAR_SUCCESS)
         {
             setError(error, processResult == ERAR_MISSING_PASSWORD ||
