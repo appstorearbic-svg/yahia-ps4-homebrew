@@ -470,6 +470,29 @@ bool CmdExtract::ExtractCurrentFile(Archive &Arc,size_t HeaderSize,bool &Repeat)
   if (!Cmd->Recurse && MatchedArgs>=Cmd->FileArgs.ItemsCount() && AllMatchesExact)
     return false;
 
+  // A validated explicit DLL destination means the caller already checked
+  // the raw member path. Restore printable ASCII names before matching and
+  // before ExtrFile is computed, otherwise an empty wide header name is
+  // silently skipped even when DllDestName is supplied later.
+  if (!Cmd->DllDestName.empty() &&
+      (Arc.FileHead.FileName.empty() || Arc.FileHead.FileName[0]==0) &&
+      !Arc.FileHead.GTXRawName.empty())
+  {
+    bool AsciiName=true;
+    for (unsigned char Ch:Arc.FileHead.GTXRawName)
+      if (Ch<0x20 || Ch>0x7e)
+      {
+        AsciiName=false;
+        break;
+      }
+    if (AsciiName)
+    {
+      Arc.FileHead.FileName.clear();
+      for (unsigned char Ch:Arc.FileHead.GTXRawName)
+        Arc.FileHead.FileName.push_back((wchar)Ch);
+    }
+  }
+
   int MatchType=MATCH_WILDSUBPATH;
 
   bool EqualNames=false;

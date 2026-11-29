@@ -63,6 +63,7 @@ static std::vector<gtxcatalog::Mod> mods;static std::vector<size_t> shown;static
 static FILE *bootLog=nullptr;static int gPad=-1;static bool downloadCancelled=false;static int cancelChoice=0;
 static void trace(const char *stage){if(!bootLog){mkdir("/data/GTXMOD",0777);bootLog=fopen("/data/GTXMOD/boot.log","w");}if(bootLog){fprintf(bootLog,"%s\n",stage);fflush(bootLog);}}
 static std::string crop(const std::string&s,size_t max){if(s.size()<=max)return s;size_t n=max;while(n>0&&(((unsigned char)s[n]&0xc0)==0x80))--n;return s.substr(0,n)+"…";}
+static void smartWrap(Scene2D*s,const std::string&str,int right,int base,size_t maxBytes,int maxLines,int lineGap,Color c){size_t pos=0;for(int line=0;line<maxLines&&pos<str.size();++line){size_t end=std::min(pos+maxBytes,str.size());if(end<str.size()){size_t split=str.find_last_of(" /",end);if(split!=std::string::npos&&split>pos+8)end=(str[split]=='/'?split+1:split);while(end>pos&&end<str.size()&&(((unsigned char)str[end]&0xc0)==0x80))--end;if(end==pos)end=std::min(pos+maxBytes,str.size());}smart(s,str.substr(pos,end-pos),right,base+line*lineGap,c);pos=end;while(pos<str.size()&&str[pos]==' ')++pos;}}
 static void box(int x,int y,int w,int h,Color fill,Color edge={0,0,0}){
     gScene->DrawRectangle(x,y,w,h,fill);
     if(edge.r||edge.g||edge.b){gScene->DrawRectangle(x,y,w,3,edge);gScene->DrawRectangle(x,y,3,h,edge);}
@@ -301,9 +302,9 @@ static void drawResult(){
     if(!installError.empty()){
         const size_t detailAt=installError.find(": ");
         if(detailAt!=std::string::npos){
-            smart(gScene,crop(installError.substr(0,detailAt),160),1750,748,BAD);
-            smart(gScene,crop(std::string("العضو: ")+installError.substr(detailAt+2),150),1750,815,WHITE);
-        }else smart(gScene,crop(installError,160),1750,780,BAD);
+            smartWrap(gScene,installError.substr(0,detailAt),1820,748,58,1,38,BAD);
+            smartWrap(gScene,std::string("المسار: ")+installError.substr(detailAt+2),1820,795,58,2,38,WHITE);
+        }else smartWrap(gScene,installError,1820,780,58,2,38,BAD);
     }else smart(gScene,"تم حفظ سجل المود للحذف في /data/GTXMOD/installed.db",1750,770,BLUE);
     smart(gScene,"O رجوع إلى شاشة الخيارات",1750,900,WHITE);
 }
