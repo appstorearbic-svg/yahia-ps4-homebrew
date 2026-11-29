@@ -167,7 +167,7 @@ static void drawSearch(){
         box(x,y,kw,kh,a?Color{16,48,92}:Color{10,25,47},a?PCYAN:Color{27,76,145});
         if(a)frame(x-3,y-3,kw+6,kh+6,PCYAN);
         std::string k=searchKey(i);
-        text(gScene,gEn,k.c_str(),x+kw/2-14,y+kh/2+16,WHITE);
+        text(gScene,gEn,k.c_str(),x+kw/2-14,y+kh/2+16,Color{255,255,255});
     }
     box(100,740,420,70,Color{10,25,47},Color{27,76,145});smart(gScene,"X اضافة حرف",500,785,WHITE);
     box(540,740,340,70,Color{10,25,47},Color{27,76,145});smart(gScene,"O رجوع",860,785,WHITE);

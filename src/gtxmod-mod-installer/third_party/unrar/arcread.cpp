@@ -913,6 +913,22 @@ size_t Archive::ReadHeader50()
           Raw.GetB((byte *)&FileName[0],ReadNameSize);
 
         UtfToWide(FileName.data(),hd->FileName);
+        // Some console toolchains can fail to populate the wide name from an
+        // otherwise valid RAR5 UTF-8 header. Preserve unambiguous printable
+        // ASCII names as a fallback; path traversal is still rejected later.
+        if (hd->FileName.empty() && !FileName.empty())
+        {
+          bool AsciiName=true;
+          for (unsigned char Ch:FileName)
+            if (Ch<0x20 || Ch>0x7e)
+            {
+              AsciiName=false;
+              break;
+            }
+          if (AsciiName)
+            for (unsigned char Ch:FileName)
+              hd->FileName.push_back((wchar)Ch);
+        }
 
         // Should do it before converting names, because extra fields can
         // affect name processing, like in case of NTFS streams.
