@@ -256,7 +256,7 @@ static void drawDeleteDetails(){
 }
 static void drawStatus(const std::string &title,const std::string &body,bool showProgress){
     animatedBG(); proHeader();
-    box(55,145,1465,720,DEEP,{29,99,208});
+    box(55,145,1810,720,DEEP,{29,99,208});
     if(!title.empty())smart(gScene,title,1800,235,WHITE);
     if(!body.empty())smart(gScene,body,1750,370,WHITE);
     if(showProgress){
@@ -295,9 +295,9 @@ static bool confirmCancel(){
 }
 static void drawResult(){
     animatedBG(); proHeader();
-    box(55,145,1465,720,DEEP,{29,99,208});
+    box(55,145,1810,720,DEEP,{29,99,208});
     smart(gScene,installError.empty()?"اكتمل التثبيت":"تعذر إكمال التثبيت",1800,235,WHITE);
-    int y=330;for(const auto&r:installResults){box(190,y-38,1200,62,ROW,r.ok?GREEN:BAD);smart(gScene,r.text,1700,y,r.ok?GREEN:BAD);y+=78;if(y>710)break;}
+    int y=330;for(const auto&r:installResults){box(190,y-38,1600,62,ROW,r.ok?GREEN:BAD);smart(gScene,r.text,1700,y,r.ok?GREEN:BAD);y+=78;if(y>710)break;}
     if(!installError.empty()){
         const size_t detailAt=installError.find(": ");
         if(detailAt!=std::string::npos){

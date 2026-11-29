@@ -917,8 +917,11 @@ size_t Archive::ReadHeader50()
         // Some console toolchains can fail to populate the wide name from an
         // otherwise valid RAR5 UTF-8 header. Preserve unambiguous printable
         // ASCII names as a fallback; path traversal is still rejected later.
-        if (hd->FileName.empty() && !FileName.empty())
+        // Some conversion routines leave a leading NUL in a non-empty string;
+        // UnRAR would then treat the member name as empty during extraction.
+        if ((hd->FileName.empty() || hd->FileName[0]==0) && !FileName.empty())
         {
+          hd->FileName.clear();
           bool AsciiName=true;
           for (unsigned char Ch:FileName)
             if (Ch<0x20 || Ch>0x7e)
