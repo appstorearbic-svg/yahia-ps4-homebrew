@@ -87,6 +87,29 @@ static bool safeMemberPath(const wchar_t *name)
     return true;
 }
 
+static bool narrowAsciiToWide(const char *name, std::wstring &output)
+{
+    if (name == NULL)
+        return false;
+    size_t length = 0;
+    while (length < 1024 && name[length] != 0)
+        ++length;
+    if (length == 0 || length >= 1024)
+        return false;
+    output.clear();
+    output.reserve(length);
+    for (size_t i = 0; i < length; ++i)
+    {
+        const unsigned char ch = static_cast<unsigned char>(name[i]);
+        // The narrow UnRAR field can be used as a fallback only when it is
+        // unambiguous ASCII. Non-ASCII names still require the wide API field.
+        if (ch < 0x20 || ch >= 0x7f)
+            return false;
+        output.push_back(static_cast<wchar_t>(ch));
+    }
+    return true;
+}
+
 static std::string describeMemberName(const wchar_t *name)
 {
     if (name == NULL || name[0] == 0)
@@ -206,14 +229,24 @@ bool extractRarArchive(const std::string &archivePath,
             RARCloseArchive(archive);
             return false;
         }
-        if (!safeMemberPath(header.FileNameW))
+        std::wstring narrowFallback;
+        const wchar_t *memberName = header.FileNameW;
+        bool memberPathSafe = false;
+        if (wideLength(memberName, 1024) != 0)
+            memberPathSafe = safeMemberPath(memberName);
+        else if (narrowAsciiToWide(header.FileName, narrowFallback))
+        {
+            memberName = narrowFallback.c_str();
+            memberPathSafe = safeMemberPath(memberName);
+        }
+        if (!memberPathSafe)
         {
             char details[96];
             snprintf(details, sizeof(details), " flags=0x%X attr=0%o redir=%u",
                      header.Flags, header.FileAttr, header.RedirType);
             if (error != NULL)
                 *error = "تم رفض اسم ملف أو مسار غير آمن داخل أرشيف RAR: " +
-                         describeMemberName(header.FileNameW) + details;
+                         describeMemberName(memberName) + details;
             RARCloseArchive(archive);
             return false;
         }
