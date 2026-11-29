@@ -355,24 +355,24 @@ bool extractRarArchive(const std::string &archivePath,
         }
 
         int processResult;
+        std::string explicitMemberPath;
+        bool explicitFallbackDestination = false;
         if (isDirectory)
             processResult = RARProcessFile(archive, RAR_SKIP, NULL, NULL);
         else if (usedFallbackName)
         {
-            std::string fullMemberPath;
-            std::wstring fullMemberPathWide;
-            if (!buildAsciiMemberDestination(destination, memberName, fullMemberPath) ||
-                !toWideAscii(fullMemberPath, fullMemberPathWide))
+            if (!buildAsciiMemberDestination(destination, memberName, explicitMemberPath))
             {
                 setError(error, "تعذر إنشاء مسار آمن لعضو RAR");
                 RARCloseArchive(archive);
                 return false;
             }
-            // The wide header may be empty even though the raw ASCII name was
-            // recovered. Passing the full destination name makes UnRAR write
-            // the validated member instead of silently skipping it.
-            processResult = RARProcessFileW(archive, RAR_EXTRACT, NULL,
-                                             const_cast<wchar_t *>(fullMemberPathWide.c_str()));
+            // Raw-name fallback is ASCII only. Pass the full path through the
+            // narrow API so the console UnRAR port doesn't silently ignore a
+            // wide destination filename when the archive header name is empty.
+            explicitFallbackDestination = true;
+            processResult = RARProcessFile(archive, RAR_EXTRACT, NULL,
+                                            const_cast<char *>(explicitMemberPath.c_str()));
         }
         else
             processResult = RARProcessFileW(archive, RAR_EXTRACT,
@@ -387,6 +387,18 @@ bool extractRarArchive(const std::string &archivePath,
                             : "فشل استخراج أحد ملفات RAR أو فشل فحص سلامته"));
             RARCloseArchive(archive);
             return false;
+        }
+        if (explicitFallbackDestination)
+        {
+            struct stat extractedStat;
+            if (stat(explicitMemberPath.c_str(), &extractedStat) != 0 ||
+                !S_ISREG(extractedStat.st_mode))
+            {
+                if (error != NULL)
+                    *error = "UnRAR لم ينشئ الملف بالمسار المحدد: " + explicitMemberPath;
+                RARCloseArchive(archive);
+                return false;
+            }
         }
         if (!isDirectory)
             ++extractedFiles;
