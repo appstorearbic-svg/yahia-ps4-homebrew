@@ -21,6 +21,7 @@
 #include "mod_catalog.hpp"
 #include "mod_installer.hpp"
 #include "preview.hpp"
+#include "ui_sfx.hpp"
 
 std::stringstream debugLogStream;
 Scene2D::~Scene2D() {}
@@ -286,6 +287,10 @@ static bool confirmCancel(){
     while(true){
         drawCancelDialog();OrbisPadData d;memset(&d,0,sizeof(d));
         if(gPad>=0&&scePadReadState(gPad,&d)>=0){
+            {static uint32_t cancelPrev=0;uint32_t hit=d.buttons&~cancelPrev;cancelPrev=d.buttons;
+             if(hit&(ORBIS_PAD_BUTTON_LEFT|ORBIS_PAD_BUTTON_RIGHT))gtxsfx::play(gtxsfx::SFX_MOVE);
+             else if(hit&ORBIS_PAD_BUTTON_CROSS)gtxsfx::play(gtxsfx::SFX_CLICK);
+             else if(hit&ORBIS_PAD_BUTTON_CIRCLE)gtxsfx::play(gtxsfx::SFX_BACK);}
             if(d.buttons&ORBIS_PAD_BUTTON_LEFT){cancelChoice=0;}
             else if(d.buttons&ORBIS_PAD_BUTTON_RIGHT){cancelChoice=1;}
             else if(d.buttons&ORBIS_PAD_BUTTON_CROSS)return cancelChoice==0;
@@ -400,8 +405,16 @@ int main(){
     setvbuf(stdout,0,_IONBF,0);trace("main entered");Scene2D scene(W,H,4);if(!scene.Init(0xC000000,2)){trace("Scene2D init failed");return 1;}scene.SetActiveFrameBuffer(0);gScene=&scene;trace("Scene2D init ok");
     {const char*fp[]={"/app0/assets/fonts/RussoOne-Regular.ttf","/app0/assets/fonts/Gontserrat-Regular.ttf","/app0/assets/fonts/GameStation-Regular.ttf"};for(const char*q:fp){if(scene.InitFont(&gEn,q,52)){trace(q);break;}}}trace("English font init ok");if(!scene.InitFont(&gAr,"/app0/assets/fonts/NotoSansArabic-Regular.ttf",43)){trace("arabic font warn");}trace("Arabic font init ok");
     PNG left("/app0/assets/images/GTX-side.png"),right("/app0/assets/images/GTX-side.png");gLeft=&left;gRight=&right;
-    PNG heroImage("/app0/assets/images/GTXMOD-header.png");gHero=&heroImage;trace("images loaded");if(scePadInit()<0){trace("scePadInit failed");return 4;}trace("scePadInit ok");OrbisUserServiceInitializeParams up;memset(&up,0,sizeof(up));up.priority=ORBIS_KERNEL_PRIO_FIFO_LOWEST;if(sceUserServiceInitialize(&up)<0){trace("user service init failed");return 5;}int uid=-1;if(sceUserServiceGetInitialUser(&uid)<0){trace("get initial user failed");return 6;}int pad=scePadOpen(uid,ORBIS_PAD_PORT_TYPE_STANDARD,0,0);if(pad<0){trace("scePadOpen failed");return 7;}gPad=pad;trace("pad opened");
+    PNG heroImage("/app0/assets/images/GTXMOD-header.png");gHero=&heroImage;trace("images loaded");if(scePadInit()<0){trace("scePadInit failed");return 4;}trace("scePadInit ok");OrbisUserServiceInitializeParams up;memset(&up,0,sizeof(up));up.priority=ORBIS_KERNEL_PRIO_FIFO_LOWEST;if(sceUserServiceInitialize(&up)<0){trace("user service init failed");return 5;}int uid=-1;if(sceUserServiceGetInitialUser(&uid)<0){trace("get initial user failed");return 6;}int pad=scePadOpen(uid,ORBIS_PAD_PORT_TYPE_STANDARD,0,0);if(pad<0){trace("scePadOpen failed");return 7;}gPad=pad;trace("pad opened");gtxsfx::init();
     listError="جاري تحميل موقع GTXMOD";uint32_t prev=0;bool run=true;refresh();if(!offline){gtxinstall::listInstalled(installed,nullptr);screen=6;present();}trace("first screen presented");while(run){OrbisPadData d;memset(&d,0,sizeof(d));if(scePadReadState(pad,&d)>=0){uint32_t cur=d.buttons,pressed=cur&~prev;prev=cur;
+        if(pressed){
+            const uint32_t navMask=ORBIS_PAD_BUTTON_UP|ORBIS_PAD_BUTTON_DOWN|ORBIS_PAD_BUTTON_LEFT|ORBIS_PAD_BUTTON_RIGHT|ORBIS_PAD_BUTTON_L1|ORBIS_PAD_BUTTON_R1|ORBIS_PAD_BUTTON_L2|ORBIS_PAD_BUTTON_R2;
+            if(pressed&navMask)gtxsfx::play(gtxsfx::SFX_MOVE);
+            else if(pressed&ORBIS_PAD_BUTTON_CROSS)gtxsfx::play(screen==5?gtxsfx::SFX_KEY:gtxsfx::SFX_CLICK);
+            else if(pressed&ORBIS_PAD_BUTTON_CIRCLE)gtxsfx::play(gtxsfx::SFX_BACK);
+            else if(pressed&ORBIS_PAD_BUTTON_TRIANGLE)gtxsfx::play(screen==5?gtxsfx::SFX_BACK:gtxsfx::SFX_CLICK);
+            else if(pressed&ORBIS_PAD_BUTTON_SQUARE)gtxsfx::play(gtxsfx::SFX_CLICK);
+        }
         if(screen==6){
             if(pressed&ORBIS_PAD_BUTTON_UP){installedSel=(installedSel+2)%3;present();}
             else if(pressed&ORBIS_PAD_BUTTON_DOWN){installedSel=(installedSel+1)%3;present();}
@@ -454,7 +467,7 @@ int main(){
             else if(pressed&ORBIS_PAD_BUTTON_CIRCLE){searchQuery=savedSearchQuery;if(codeMode){screen=6;}else{screen=0;category=savedCategory;sel=savedSel;focus=savedFocus;rebuildShown();loadPreview(false);}present();}
         }
     }if(screen==0&&hasAnimatedPreview())present();usleep(16000);}
-    scePadClose(pad);if(httpReady)gtxhttp::shutdown();trace("normal shutdown");if(bootLog){fclose(bootLog);bootLog=nullptr;}return 0;
+    gtxsfx::shutdown();scePadClose(pad);if(httpReady)gtxhttp::shutdown();trace("normal shutdown");if(bootLog){fclose(bootLog);bootLog=nullptr;}return 0;
 }
 
 void gtxUiKeepalive(){(void)&header;(void)&animatedBG;(void)&proHeader;(void)&proCard;}
