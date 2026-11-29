@@ -133,6 +133,31 @@ static std::string describeMemberName(const wchar_t *name)
     return out;
 }
 
+static std::string describeNarrowName(const char *name)
+{
+    if (name == NULL || name[0] == 0)
+        return "<empty>";
+    std::string out;
+    size_t length = 0;
+    while (length < 1024 && name[length] != 0)
+        ++length;
+    for (size_t i = 0; i < length && i < 48; ++i)
+    {
+        const unsigned char ch = static_cast<unsigned char>(name[i]);
+        if (ch >= 0x20 && ch <= 0x7e && ch != '[' && ch != ']')
+            out.push_back(static_cast<char>(ch));
+        else
+        {
+            char code[8];
+            snprintf(code, sizeof(code), "[%02X]", ch);
+            out += code;
+        }
+    }
+    if (length > 48)
+        out += "...";
+    return out;
+}
+
 static void setError(std::string *error, const char *message)
 {
     if (error != NULL)
@@ -181,7 +206,11 @@ bool extractRarArchive(const std::string &archivePath,
     // Use a named header object: it contains large fixed buffers and must stay
     // alive until the corresponding RARProcessFileW call has completed.
     RARHeaderDataEx header;
+    wchar_t extendedFileName[1024];
     memset(&header, 0, sizeof(header));
+    memset(extendedFileName, 0, sizeof(extendedFileName));
+    header.FileNameEx = extendedFileName;
+    header.FileNameExSize = sizeof(extendedFileName) / sizeof(extendedFileName[0]);
     int code = RARReadHeaderEx(archive, &header);
 
     while (code == ERAR_SUCCESS)
@@ -206,6 +235,9 @@ bool extractRarArchive(const std::string &archivePath,
                 return false;
             }
             memset(&header, 0, sizeof(header));
+            memset(extendedFileName, 0, sizeof(extendedFileName));
+            header.FileNameEx = extendedFileName;
+            header.FileNameExSize = sizeof(extendedFileName) / sizeof(extendedFileName[0]);
             code = RARReadHeaderEx(archive, &header);
             continue;
         }
@@ -234,6 +266,11 @@ bool extractRarArchive(const std::string &archivePath,
         bool memberPathSafe = false;
         if (wideLength(memberName, 1024) != 0)
             memberPathSafe = safeMemberPath(memberName);
+        else if (wideLength(extendedFileName, 1024) != 0)
+        {
+            memberName = extendedFileName;
+            memberPathSafe = safeMemberPath(memberName);
+        }
         else if (narrowAsciiToWide(header.FileName, narrowFallback))
         {
             memberName = narrowFallback.c_str();
@@ -246,7 +283,8 @@ bool extractRarArchive(const std::string &archivePath,
                      header.Flags, header.FileAttr, header.RedirType);
             if (error != NULL)
                 *error = "تم رفض اسم ملف أو مسار غير آمن داخل أرشيف RAR: " +
-                         describeMemberName(memberName) + details;
+                         describeMemberName(memberName) + " narrow=" +
+                         describeNarrowName(header.FileName) + details;
             RARCloseArchive(archive);
             return false;
         }
@@ -284,6 +322,9 @@ bool extractRarArchive(const std::string &archivePath,
             ++extractedFiles;
 
         memset(&header, 0, sizeof(header));
+        memset(extendedFileName, 0, sizeof(extendedFileName));
+        header.FileNameEx = extendedFileName;
+        header.FileNameExSize = sizeof(extendedFileName) / sizeof(extendedFileName[0]);
         code = RARReadHeaderEx(archive, &header);
     }
 
