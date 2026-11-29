@@ -262,6 +262,7 @@ bool extractRarArchive(const std::string &archivePath,
             return false;
         }
         std::wstring narrowFallback;
+        char internalAsciiName[1024] = {0};
         const wchar_t *memberName = header.FileNameW;
         bool memberPathSafe = false;
         if (wideLength(memberName, 1024) != 0)
@@ -269,6 +270,13 @@ bool extractRarArchive(const std::string &archivePath,
         else if (wideLength(extendedFileName, 1024) != 0)
         {
             memberName = extendedFileName;
+            memberPathSafe = safeMemberPath(memberName);
+        }
+        else if (GTXGetCurrentFileNameAscii(archive, internalAsciiName,
+                                            sizeof(internalAsciiName)) > 0 &&
+                 narrowAsciiToWide(internalAsciiName, narrowFallback))
+        {
+            memberName = narrowFallback.c_str();
             memberPathSafe = safeMemberPath(memberName);
         }
         else if (narrowAsciiToWide(header.FileName, narrowFallback))
@@ -284,7 +292,8 @@ bool extractRarArchive(const std::string &archivePath,
             if (error != NULL)
                 *error = "تم رفض اسم ملف أو مسار غير آمن داخل أرشيف RAR: " +
                          describeMemberName(memberName) + " narrow=" +
-                         describeNarrowName(header.FileName) + details;
+                         describeNarrowName(header.FileName) + " direct=" +
+                         describeNarrowName(internalAsciiName) + details;
             RARCloseArchive(archive);
             return false;
         }

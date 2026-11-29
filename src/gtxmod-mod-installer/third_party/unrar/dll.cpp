@@ -15,6 +15,27 @@ struct DataSet
   DataSet():Arc(&Cmd),Extract(&Cmd) {};
 };
 
+extern "C" unsigned int PASCAL GTXGetCurrentFileNameAscii(HANDLE hArcData,
+                                                            char *Name,
+                                                            unsigned int NameSize)
+{
+  if (hArcData==nullptr || Name==nullptr || NameSize==0)
+    return 0;
+  const DataSet *Data=(const DataSet *)hArcData;
+  const std::wstring &FileName=Data->Arc.FileHead.FileName;
+  if (FileName.empty() || FileName.size()>=NameSize)
+    return 0;
+  for (size_t I=0;I<FileName.size();I++)
+  {
+    wchar_t Ch=FileName[I];
+    if (Ch<0x20 || Ch>0x7e)
+      return 0;
+    Name[I]=(char)Ch;
+  }
+  Name[FileName.size()]=0;
+  return (unsigned int)FileName.size();
+}
+
 
 HANDLE PASCAL RAROpenArchive(struct RAROpenArchiveData *r)
 {
