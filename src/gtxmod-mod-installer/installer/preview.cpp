@@ -63,14 +63,7 @@ void PreviewImage::draw(Scene2D *scene, int x, int y, int w, int h) const {
         }
     }
     const unsigned char *framePixels = pixels + ((size_t)frame * (size_t)width * (size_t)height * 4U);
-    for (int dy = 0; dy < h; ++dy) {
-        int sy = (dy * height) / h;
-        for (int dx = 0; dx < w; ++dx) {
-            int sx = (dx * width) / w;
-            const unsigned char *p = framePixels + ((size_t)sy * (size_t)width + (size_t)sx) * 4U;
-            scene->DrawPixel(x + dx, y + dy, Color{p[0], p[1], p[2]});
-        }
-    }
+    scene->DrawRGBA(framePixels, width, height, x, y, w, h);
 }
 
 void PreviewImage::drawFit(Scene2D *scene, int x, int y, int w, int h) const {

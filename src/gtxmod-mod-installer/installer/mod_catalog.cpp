@@ -73,4 +73,31 @@ bool fetchModByCode(const std::string &input,Mod &mod,std::string *error){
     if(error)*error="الكود موجود لكن بيانات المنشور لم تعد متاحة";
     return false;
 }
+
+bool fetchModsByIds(const std::vector<std::string> &ids,std::vector<Mod> &mods,std::string *error){
+    mods.clear();if(ids.empty())return true;
+    const char *paths[]={"api/community","mods.json"};std::string lastError;
+    for(const char *path:paths){
+        std::vector<std::string> missing;
+        for(const std::string &id:ids){bool found=false;for(const Mod &m:mods)if(m.id==id)found=true;if(!found)missing.push_back(id);}
+        if(missing.empty())break;
+        std::string body,requestError;
+        if(!gtxhttp::getText(std::string(BASE)+path,body,&requestError)){lastError=requestError;continue;}
+        gtxjson::Value root;std::string parseError;
+        if(!gtxjson::parse(body,root,&parseError)){lastError="تعذر تحليل بيانات المنشورات المثبتة: "+parseError;continue;}
+        const gtxjson::Value *items=&root;if(std::string(path)=="api/community")items=root.get("mods");
+        if(!items||items->type!=gtxjson::Value::Array){lastError="رد الموقع لا يحتوي على قائمة المنشورات المتوقعة";continue;}
+        for(const gtxjson::Value &item:items->array){
+            if(item.type!=gtxjson::Value::Object)continue;
+            auto field=[&](const char *key){const gtxjson::Value *v=item.get(key);return v?v->string():std::string();};
+            const std::string id=field("id");bool wanted=false;for(const std::string &candidate:missing)if(candidate==id){wanted=true;break;}
+            if(!wanted)continue;
+            Mod m;m.id=id;m.name=field("name");m.category=field("category");m.description=field("description");m.image=field("cover");if(m.image.empty())m.image=field("image");m.video=field("video");m.download=field("download");m.size=field("size");m.sortKey=field("createdAt");if(m.sortKey.empty())m.sortKey=field("created");if(m.sortKey.empty())m.sortKey=field("date");
+            const gtxjson::Value *images=item.get("images");if(!images)images=item.get("gallery");if(images&&images->type==gtxjson::Value::Array)for(const gtxjson::Value &v:images->array){std::string u=v.string();if(!u.empty())m.images.push_back(u);}if(m.images.empty()&&!m.image.empty())m.images.push_back(m.image);
+            if(!m.name.empty())mods.push_back(m);
+        }
+    }
+    if(mods.empty()&&!lastError.empty()){if(error)*error=lastError;return false;}
+    return true;
+}
 }
