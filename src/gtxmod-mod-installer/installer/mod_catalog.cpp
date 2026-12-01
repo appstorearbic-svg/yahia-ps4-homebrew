@@ -41,40 +41,36 @@ bool fetchModByCode(const std::string &input,Mod &mod,std::string *error){
     }
 
     std::string body,requestError;
-    if(!gtxhttp::getText(std::string(BASE)+"api/mod-by-code?code="+code,body,&requestError)){
-        if(error)*error=requestError.find("HTTP 404")!=std::string::npos?"لم يتم العثور على منشور بهذا الكود":requestError;
-        return false;
+    if(!gtxhttp::getText(std::string(BASE)+"api/mod-codes",body,&requestError)){if(error)*error=requestError;return false;}
+    gtxjson::Value codeRoot;std::string parseError;
+    if(!gtxjson::parse(body,codeRoot,&parseError)||codeRoot.type!=gtxjson::Value::Object){if(error)*error="تعذر تحليل فهرس الأكواد: "+parseError;return false;}
+    const gtxjson::Value *ok=codeRoot.get("success"),*all=codeRoot.get("codes");
+    if(!ok||!ok->boolean(false)||!all||all->type!=gtxjson::Value::Object){const gtxjson::Value *message=codeRoot.get("message");if(error)*error=message?message->string("تعذر تحميل فهرس أكواد المنشورات"):"تعذر تحميل فهرس أكواد المنشورات";return false;}
+    std::string postId,source;const char *sources[]={"static","community"};
+    for(const char *candidate:sources){const gtxjson::Value *entries=all->get(candidate);if(!entries||entries->type!=gtxjson::Value::Object)continue;for(const auto &entry:entries->object){if(entry.second.string()==code){postId=entry.first;source=candidate;break;}}if(!postId.empty())break;}
+    if(postId.empty()){if(error)*error="لم يتم العثور على منشور بهذا الكود";return false;}
+    const std::string dataPath=source=="community"?"api/community":"mods.json";
+    if(!gtxhttp::getText(std::string(BASE)+dataPath,body,&requestError)){if(error)*error=requestError;return false;}
+    gtxjson::Value dataRoot;parseError.clear();
+    if(!gtxjson::parse(body,dataRoot,&parseError)){if(error)*error="تعذر تحليل بيانات المنشور: "+parseError;return false;}
+    const gtxjson::Value *items=&dataRoot;if(source=="community")items=dataRoot.get("mods");
+    if(!items||items->type!=gtxjson::Value::Array){if(error)*error="رد الموقع لا يحتوي على قائمة المنشورات المتوقعة";return false;}
+    for(const gtxjson::Value &item:items->array){
+        if(item.type!=gtxjson::Value::Object)continue;
+        auto field=[&](const char *key){const gtxjson::Value *v=item.get(key);return v?v->string():std::string();};
+        if(field("id")!=postId)continue;
+        Mod found;found.id=postId;found.name=field("name");found.category=field("category");found.description=field("description");
+        found.image=field("cover");if(found.image.empty())found.image=field("image");found.video=field("video");found.download=field("download");found.size=field("size");
+        found.sortKey=field("createdAt");if(found.sortKey.empty())found.sortKey=field("created");if(found.sortKey.empty())found.sortKey=field("date");found.code=code;
+        const gtxjson::Value *images=item.get("images");if(!images)images=item.get("gallery");
+        if(images&&images->type==gtxjson::Value::Array)for(const gtxjson::Value &value:images->array){std::string url=value.string();if(!url.empty())found.images.push_back(url);}
+        if(found.images.empty()&&!found.image.empty())found.images.push_back(found.image);
+        if(found.image.empty()&&!found.images.empty())found.image=found.images[0];
+        if(found.id.empty()||found.name.empty()||found.download.empty()){if(error)*error="بيانات المنشور ناقصة ولا يمكن تنزيله";return false;}
+        if(found.id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")!=std::string::npos||resolveUrl(found.download).empty()){if(error)*error="بيانات المنشور تحتوي على معرّف أو رابط تنزيل غير آمن";return false;}
+        mod=found;return true;
     }
-    gtxjson::Value root;std::string parseError;
-    if(!gtxjson::parse(body,root,&parseError)||root.type!=gtxjson::Value::Object){
-        if(error)*error="تعذر تحليل رد البحث عن الكود: "+parseError;
-        return false;
-    }
-    const gtxjson::Value *ok=root.get("success");
-    if(!ok||!ok->boolean(false)){
-        const gtxjson::Value *message=root.get("message");
-        if(error)*error=message?message->string("تعذر العثور على المنشور"):"تعذر العثور على المنشور";
-        return false;
-    }
-    const gtxjson::Value *item=root.get("mod");
-    if(!item||item->type!=gtxjson::Value::Object){if(error)*error="رد الموقع لا يحتوي على بيانات المنشور";return false;}
-    auto field=[&](const char *key){const gtxjson::Value *v=item->get(key);return v?v->string():std::string();};
-    Mod found;
-    found.id=field("id");found.name=field("name");found.category=field("category");found.description=field("description");
-    found.image=field("image");found.video=field("video");found.download=field("download");found.size=field("size");found.sortKey=field("createdAt");found.code=code;
-    const gtxjson::Value *images=item->get("images");if(!images)images=item->get("gallery");
-    if(images&&images->type==gtxjson::Value::Array)for(const gtxjson::Value &value:images->array){std::string url=value.string();if(!url.empty())found.images.push_back(url);}
-    if(found.images.empty()&&!found.image.empty())found.images.push_back(found.image);
-    if(found.image.empty()&&!found.images.empty())found.image=found.images[0];
-    if(found.id.empty()||found.name.empty()||found.download.empty()){
-        if(error)*error="بيانات المنشور ناقصة ولا يمكن تنزيله";
-        return false;
-    }
-    if(found.id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")!=std::string::npos||resolveUrl(found.download).empty()){
-        if(error)*error="بيانات المنشور تحتوي على معرّف أو رابط تنزيل غير آمن";
-        return false;
-    }
-    mod=found;
-    return true;
+    if(error)*error="الكود موجود لكن بيانات المنشور لم تعد متاحة";
+    return false;
 }
 }

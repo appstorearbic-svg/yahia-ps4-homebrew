@@ -50,6 +50,9 @@ static bool requestOpen(const std::string &url, int &tpl, int &conn, int &req, s
     if (!trustedUrl(url)) { if (error) *error = "رابط غير آمن أو خارج موقع GTXMOD"; return false; }
     tpl = sceHttpCreateTemplate(httpContext, UA, ORBIS_HTTP_VERSION_1_1, 1);
     if (tpl < 0) { if (error) *error = "تعذر إنشاء قالب HTTP"; return false; }
+    // مهلة 15 ثانية لإنشاء الاتصال والإرسال حتى لا يتوقف البحث طويلاً عند تعذر الموقع.
+    sceHttpSetConnectTimeOut(tpl, 15000000U);
+    sceHttpSetSendTimeOut(tpl, 15000000U);
     conn = sceHttpCreateConnectionWithURL(tpl, url.c_str(), true);
     if (conn < 0) { if (error) *error = "تعذر الاتصال بموقع GTXMOD"; return false; }
     req = sceHttpCreateRequestWithURL(conn, ORBIS_METHOD_GET, url.c_str(), 0);

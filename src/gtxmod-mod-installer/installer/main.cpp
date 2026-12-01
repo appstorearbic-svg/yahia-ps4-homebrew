@@ -177,6 +177,7 @@ static void drawSearch(){
     box(540,740,340,70,Color{10,25,47},Color{27,76,145});smart(gScene,"O رجوع",860,785,WHITE);
     box(900,740,420,70,Color{10,25,47},Color{27,76,145});smart(gScene,"مثلث حذف الحرف",1300,785,WHITE);
     box(1340,740,380,70,Color{10,25,47},PCYAN);smart(gScene,"مربع بحث",1700,785,PCYAN);
+    if(!appMessage.empty()){box(100,850,1720,100,Color{45,12,24},BAD);smartWrap(gScene,appMessage,1760,910,56,1,36,BAD);}
 }
 static void drawList(){
     animatedBG();proHeader();hero();categories();
@@ -471,8 +472,8 @@ int main(){
             else if(pressed&ORBIS_PAD_BUTTON_UP){r=(r-1+rows)%rows;idx=r*searchCols+c;if(idx>=cnt)idx=cnt-1;searchCursor=idx;present();}
             else if(pressed&ORBIS_PAD_BUTTON_RIGHT){c=(c+1)%searchCols;idx=r*searchCols+c;if(idx>=cnt)idx=cnt-1;searchCursor=idx;present();}
             else if(pressed&ORBIS_PAD_BUTTON_LEFT){c=(c-1+searchCols)%searchCols;idx=r*searchCols+c;if(idx>=cnt)idx=cnt-1;searchCursor=idx;present();}
-            else if(pressed&ORBIS_PAD_BUTTON_CROSS){searchQuery+=searchKey(searchCursor);present();}
-            else if(pressed&ORBIS_PAD_BUTTON_TRIANGLE){if(!searchQuery.empty()){searchQuery.pop_back();present();}}
+            else if(pressed&ORBIS_PAD_BUTTON_CROSS){searchQuery+=searchKey(searchCursor);appMessage.clear();present();}
+            else if(pressed&ORBIS_PAD_BUTTON_TRIANGLE){if(!searchQuery.empty()){searchQuery.pop_back();appMessage.clear();present();}}
             else if(pressed&ORBIS_PAD_BUTTON_SQUARE){if(codeMode){beginInstallByCode();}else{savedSearchQuery=searchQuery;screen=0;category=savedCategory;sel=savedSel;focus=savedFocus;rebuildShown();if(shown.empty())listError="خطأ لم يتم العثور على المود";else listError.clear();loadPreview(false);}present();}
             else if(pressed&ORBIS_PAD_BUTTON_CIRCLE){searchQuery=savedSearchQuery;if(codeMode){screen=6;}else{screen=0;category=savedCategory;sel=savedSel;focus=savedFocus;rebuildShown();loadPreview(false);}present();}
         }
