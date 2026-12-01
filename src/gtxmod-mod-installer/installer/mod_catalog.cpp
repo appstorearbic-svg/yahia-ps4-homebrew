@@ -4,13 +4,17 @@
 #include <algorithm>
 
 namespace gtxcatalog {
-    const char *const categories[]={"الكل","الأحدث","سيارات","طيارات","موطورات","قوارب","شخصيات","مابات","سكربتات"};
+const char *const categories[]={"الكل","الأحدث","سيارات","طيارات","موطورات","قوارب","شخصيات","مابات","سكربتات"};
 const size_t categoryCount=sizeof(categories)/sizeof(categories[0]);
 static const char *BASE="https://gtxmod-ps4.pages.dev/";
+
 std::string resolveUrl(const std::string &path){
     if(path.compare(0,7,"http://")==0||path.compare(0,8,"https://")==0){
         const std::string trusted="https://gtxmod-ps4.pages.dev/";
         if(path.compare(0,trusted.size(),trusted)==0 && path.find_first_of("\r\n") == std::string::npos)return path;
+        const std::string primaryAssets="https://raw.githubusercontent.com/appstorearbic-svg/gtxmod-ps4/main/assets/mods/community/";
+        const std::string secondaryAssets="https://raw.githubusercontent.com/ALAM3ABOAT/GTXMOD-MODS/main/assets/mods/community/";
+        if((path.compare(0,primaryAssets.size(),primaryAssets)==0||path.compare(0,secondaryAssets.size(),secondaryAssets)==0)&&path.find_first_of("\r\n")==std::string::npos)return path;
         const std::string mediafire="https://www.mediafire.com/file/";
         if(path.compare(0,mediafire.size(),mediafire)==0 && path.find_first_of("\r\n") == std::string::npos)return path;
         return std::string();
@@ -18,60 +22,59 @@ std::string resolveUrl(const std::string &path){
     if(path.empty()||path[0]=='/'||path.find("..")!=std::string::npos||path.find_first_of("\\\r\n")!=std::string::npos)return std::string();
     return std::string(BASE)+path;
 }
-bool fetchMods(std::vector<Mod> &mods,std::string *error){
-    std::string json;if(!gtxhttp::getText(std::string(BASE)+"mods.json",json,error))return false;
-    gtxjson::Value root;std::string parseErr;
-    if(!gtxjson::parse(json,root,&parseErr)||root.type!=gtxjson::Value::Array){if(error)*error="تعذر تحليل قائمة المودات من الموقع: "+parseErr;return false;}
-    std::vector<Mod> found;
-    auto addMod=[&](const gtxjson::Value &v){
-        if(v.type!=gtxjson::Value::Object)return;
-        Mod m;
-        auto field=[&](const char *k){const gtxjson::Value *x=v.get(k);return x?x->string():std::string();};
-        m.id=field("id");m.name=field("name");m.category=field("category");m.description=field("description");
-        m.image=field("image");m.video=field("video");m.download=field("download");m.size=field("size");
-        const gtxjson::Value *imgs=v.get("images");if(!imgs)imgs=v.get("gallery");if(imgs&&imgs->type==gtxjson::Value::Array)for(const gtxjson::Value &iv:imgs->array){std::string u=iv.string();if(!u.empty())m.images.push_back(u);}if(m.images.empty()&&!m.image.empty())m.images.push_back(m.image);if(m.image.empty()&&!m.images.empty())m.image=m.images[0];
-        m.sortKey=field("createdAt");if(m.sortKey.empty())m.sortKey=field("publishedAt");if(m.sortKey.empty())m.sortKey=field("date");if(m.sortKey.empty())m.sortKey=field("created_at");
-        if(m.id.empty()||m.name.empty()||m.download.empty())return;
-        if(m.id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")!=std::string::npos)return;
-        if(resolveUrl(m.download).empty())return;
-        found.push_back(m);
-    };
-    for(const gtxjson::Value &v:root.array){if(found.size()>=1000)break;addMod(v);}
-    // الموقع يحمّل منشورات المستخدمين من API منفصل بعد mods.json.
-    // يجب دمجها هنا حتى تظهر أكواد codes.community داخل تطبيق PS4 أيضاً.
-    std::string communityJson, communityErr;
-    if(gtxhttp::getText(std::string(BASE)+"api/community",communityJson,&communityErr)){
-        gtxjson::Value communityRoot;std::string communityParseErr;
-        if(gtxjson::parse(communityJson,communityRoot,&communityParseErr)){
-            const gtxjson::Value *community=communityRoot.get("mods");
-            if(community&&community->type==gtxjson::Value::Array)for(const gtxjson::Value &v:community->array){if(found.size()>=1000)break;addMod(v);}
+
+bool fetchModByCode(const std::string &input,Mod &mod,std::string *error){
+    std::string code;
+    for(size_t i=0;i<input.size();++i){
+        unsigned char c=(unsigned char)input[i];
+        if(c==' '||c=='\t'||c=='\r'||c=='\n')continue;
+        if(c>='a'&&c<='z')c=(unsigned char)(c-'a'+'A');
+        code.push_back((char)c);
+    }
+    if(code.size()<2||code.size()>15){if(error)*error="الكود لازم يكون من حرفين إلى 15 حرفاً أو رقماً";return false;}
+    for(size_t i=0;i<code.size();++i){
+        const char c=code[i];
+        if(!((c>='A'&&c<='H')||(c>='J'&&c<='N')||(c>='P'&&c<='Z')||(c>='2'&&c<='9'))){
+            if(error)*error="الكود يحتوي على حرف أو رقم غير صالح";
+            return false;
         }
     }
-    std::stable_sort(found.begin(),found.end(),[](const Mod&a,const Mod&b){
-        if(a.sortKey.empty()&&b.sortKey.empty())return false;
-        if(a.sortKey.empty())return false;
-        if(b.sortKey.empty())return true;
-        return a.sortKey>b.sortKey;
-    });
-    // أكواد المنشورات لا تأتي داخل mods.json؛ الموقع يوفرها من API مستقل.
-    // نطبق نفس أولوية الموقع: static ثم community عند غياب static.
-    std::string codesJson, codesErr;
-    if(gtxhttp::getText(std::string(BASE)+"api/mod-codes",codesJson,&codesErr)){
-        gtxjson::Value codeRoot;std::string codeParseErr;
-        if(gtxjson::parse(codesJson,codeRoot,&codeParseErr)){
-            const gtxjson::Value *all=codeRoot.get("codes");
-            if(all&&all->type==gtxjson::Value::Object){
-                std::map<std::string,std::string> codeById;
-                const gtxjson::Value *st=all->get("static");
-                if(st&&st->type==gtxjson::Value::Object)for(const auto &p:st->object){std::string c=p.second.string();if(!p.first.empty()&&!c.empty())codeById[p.first]=c;}
-                const gtxjson::Value *cm=all->get("community");
-                if(cm&&cm->type==gtxjson::Value::Object)for(const auto &p:cm->object){std::string c=p.second.string();if(!p.first.empty()&&!c.empty()&&!codeById.count(p.first))codeById[p.first]=c;}
-                for(Mod &m:found){auto it=codeById.find(m.id);if(it!=codeById.end())m.code=it->second;}
-            }
-        }
+
+    std::string body,requestError;
+    if(!gtxhttp::getText(std::string(BASE)+"api/mod-by-code?code="+code,body,&requestError)){
+        if(error)*error=requestError.find("HTTP 404")!=std::string::npos?"لم يتم العثور على منشور بهذا الكود":requestError;
+        return false;
     }
-    mods.swap(found);
-    if(mods.empty()){if(error)*error="لم يعرض الموقع أي مود صالح للتنزيل";return false;}
+    gtxjson::Value root;std::string parseError;
+    if(!gtxjson::parse(body,root,&parseError)||root.type!=gtxjson::Value::Object){
+        if(error)*error="تعذر تحليل رد البحث عن الكود: "+parseError;
+        return false;
+    }
+    const gtxjson::Value *ok=root.get("success");
+    if(!ok||!ok->boolean(false)){
+        const gtxjson::Value *message=root.get("message");
+        if(error)*error=message?message->string("تعذر العثور على المنشور"):"تعذر العثور على المنشور";
+        return false;
+    }
+    const gtxjson::Value *item=root.get("mod");
+    if(!item||item->type!=gtxjson::Value::Object){if(error)*error="رد الموقع لا يحتوي على بيانات المنشور";return false;}
+    auto field=[&](const char *key){const gtxjson::Value *v=item->get(key);return v?v->string():std::string();};
+    Mod found;
+    found.id=field("id");found.name=field("name");found.category=field("category");found.description=field("description");
+    found.image=field("image");found.video=field("video");found.download=field("download");found.size=field("size");found.sortKey=field("createdAt");found.code=code;
+    const gtxjson::Value *images=item->get("images");if(!images)images=item->get("gallery");
+    if(images&&images->type==gtxjson::Value::Array)for(const gtxjson::Value &value:images->array){std::string url=value.string();if(!url.empty())found.images.push_back(url);}
+    if(found.images.empty()&&!found.image.empty())found.images.push_back(found.image);
+    if(found.image.empty()&&!found.images.empty())found.image=found.images[0];
+    if(found.id.empty()||found.name.empty()||found.download.empty()){
+        if(error)*error="بيانات المنشور ناقصة ولا يمكن تنزيله";
+        return false;
+    }
+    if(found.id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")!=std::string::npos||resolveUrl(found.download).empty()){
+        if(error)*error="بيانات المنشور تحتوي على معرّف أو رابط تنزيل غير آمن";
+        return false;
+    }
+    mod=found;
     return true;
 }
 }

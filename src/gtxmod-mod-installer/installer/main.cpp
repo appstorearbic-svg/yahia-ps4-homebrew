@@ -57,7 +57,7 @@ static void arabic(Scene2D*s,FT_Face face,const std::string&str,int right,int ba
 static bool hasArabic(const std::string&s){for(size_t i=0;i<s.size();++i)if((unsigned char)s[i]>=0xD8&&(unsigned char)s[i]<=0xDF)return true;return false;}
 static void smart(Scene2D*s,const std::string&str,int right,int base,Color c){if(str.empty())return;arabic(s,gAr,str,right,base,c);}
 static void text(Scene2D*s,FT_Face f,const char*t,int x,int y,Color c){s->DrawText((char*)t,f,x,y,BG,c);}
-static Scene2D *gScene=nullptr;static PNG *gLeft=nullptr,*gRight=nullptr,*gHero=nullptr;static PreviewImage *gPreview=nullptr,*gDetailsPreview=nullptr;static int gFrame=0;static int media=0,focus=0,detailsImage=0;static std::string previewPath;
+static Scene2D *gScene=nullptr;static PNG *gLeft=nullptr,*gRight=nullptr,*gHero=nullptr;static PreviewImage *gWallpaper=nullptr,*gPreview=nullptr,*gDetailsPreview=nullptr;static int gFrame=0;static int media=0,focus=0,detailsImage=0;static std::string previewPath;
 static const int searchCols=9;
 static std::vector<gtxcatalog::Mod> mods;static std::vector<size_t> shown;static std::vector<gtxinstall::InstalledMod> installed;static std::vector<PreviewImage*> previewCache;static std::string appMessage,listError,searchQuery,savedSearchQuery;static int screen=0,category=0,sel=0,searchCursor=0,installedSel=0,orbxChoice=0,savedCategory=0,savedSel=0,savedFocus=1;static bool searchArabic=true,searchUpper=true,codeMode=false,httpReady=false,offline=false;static uint64_t progNow=0,progTotal=0,progStartedMs=0,progSpeedBps=0,progEtaSec=0;static std::string progTitle="";static std::vector<gtxinstall::Result> installResults;static std::string installError;
 static FILE *bootLog=nullptr;static int gPad=-1;static bool downloadCancelled=false;static int cancelChoice=0;
@@ -82,12 +82,15 @@ static void logo(){text(gScene,gEn,"GTXMOD",800,67,WHITE);text(gScene,gEn,"PS4",
 static const Color PCYAN={56,189,248}, PBLUE={8,123,208}, PRED={239,68,68}, PGREEN={34,197,94};
 static const Color PGLOW[7]={{6,14,26},{8,20,36},{10,26,46},{12,32,56},{14,38,66},{16,44,76},{18,50,86}};
 static void animatedBG(){
-    gScene->FrameBufferFill(BG);
-    int off=(gFrame*2)%120;
-    for(int k=0;k<20;k++){int xx=(off+k*120)%(W+120)-60;if(xx<0||xx>W-2)continue;box(xx,0,2,H,Color{10,26,46},Color{10,26,46});}
-    for(int y=120;y<H;y+=120) box(0,y,W,2,Color{10,26,46},Color{10,26,46});
-    int gx=200+(gFrame*3)%(W-400), gy=200+(gFrame*2)%(H-400);
-    for(int i=6;i>=0;i--){int r=20*(i+1);box(gx-r,gy-r,r*2,r*2,PGLOW[i],PGLOW[i]);}
+    if(gWallpaper&&gWallpaper->valid())gWallpaper->drawFit(gScene,0,0,W,H);
+    else{
+        gScene->FrameBufferFill(BG);
+        int off=(gFrame*2)%120;
+        for(int k=0;k<20;k++){int xx=(off+k*120)%(W+120)-60;if(xx<0||xx>W-2)continue;box(xx,0,2,H,Color{10,26,46},Color{10,26,46});}
+        for(int y=120;y<H;y+=120) box(0,y,W,2,Color{10,26,46},Color{10,26,46});
+        int gx=200+(gFrame*3)%(W-400), gy=200+(gFrame*2)%(H-400);
+        for(int i=6;i>=0;i--){int r=20*(i+1);box(gx-r,gy-r,r*2,r*2,PGLOW[i],PGLOW[i]);}
+    }
     box(0,0,W,4,PCYAN);
 }
 static void proHeader(){
@@ -153,13 +156,13 @@ static bool fuzzyMatch(const gtxcatalog::Mod&m){
     return false;
 }
 static const char *AR_KEYS[]={"ا","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"};
-static int searchKeyCount(){return 36;}
-static std::string searchKey(int i){const char upper[]="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";return std::string(1,upper[i%36]);}
+static int searchKeyCount(){return 32;}
+static std::string searchKey(int i){const char upper[]="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return std::string(1,upper[i%32]);}
 static void drawSearch(){
     animatedBG();proHeader();
     box(100,150,1720,110,Color{10,25,47},PCYAN);
     box(100,150,6,110,PCYAN,PCYAN);
-    if(searchQuery.empty())smart(gScene,"اكتب اسم المود أو الكود",1780,220,MUTED);else text(gScene,gEn,searchQuery.c_str(),120,198,Color{72,255,112});
+    if(searchQuery.empty())smart(gScene,codeMode?"اكتب كود المنشور الظاهر بالموقع":"اكتب اسم المود",1780,220,MUTED);else text(gScene,gEn,searchQuery.c_str(),120,198,Color{72,255,112});
     int cols=9,kw=180,kh=92,gx=100,gy=300;
     for(int i=0;i<searchKeyCount();++i){
         int r=i/cols,c=i%cols;
@@ -210,10 +213,10 @@ static void drawDetails(){
     smart(gScene,"O رجوع",810,900,WHITE);
 }
 static void drawOffline(){
-    gScene->FrameBufferFill(Color{0,0,0});
-    smart(gScene,"لا يوجد اتصال بالإنترنت",1510,430,RED);
-    smart(gScene,"يجب عليك الاتصال بالإنترنت",1510,520,RED);
-    smart(gScene,"اضغط مثلث لإعادة التحميل",1510,650,GREEN);
+    animatedBG();box(260,260,1400,620,DEEP,{29,99,208});
+    smart(gScene,"تعذر تهيئة الاتصال بموقع GTXMOD",1510,390,RED);
+    smartWrap(gScene,listError.empty()?"السبب غير متاح":listError,1560,500,64,2,48,WHITE);
+    smart(gScene,"تحقق من الاتصال ثم اضغط مثلث لإعادة المحاولة",1510,660,GREEN);
     smart(gScene,"O خروج",1510,820,MUTED);
 }
 static std::string installedName(const gtxinstall::InstalledMod&m){for(const auto&x:mods)if(x.id==m.id)return x.name;return m.id;}
@@ -221,7 +224,7 @@ static std::string installedName(const gtxinstall::InstalledMod&m){for(const aut
 static void drawEntryChoice(){
     animatedBG();proHeader();
     smart(gScene,"اختر العملية",1740,250,WHITE);
-    proCard(180,300,1560,150,installedSel==0,"تحميل مود","تنزيل وتثبيت مود جديد من الموقع",PCYAN,0);
+    proCard(180,300,1560,150,installedSel==0,"تحميل مود","ادخل كود المنشور من الموقع لجلبه وتثبيته فقط",PCYAN,0);
     proCard(180,480,1560,150,installedSel==1,"حذف المود","إزالة مود مثبت وتحديث dlclist.xml",PRED,1);
     proCard(180,660,1560,150,installedSel==2,"تحميل ORBX","تثبيت محرك المودات وتفعيل الإضافة",PGREEN,2);
     smart(gScene,"فوق/تحت اختيار   X تأكيد",1740,900,MUTED);
@@ -336,7 +339,8 @@ static uint64_t nowMs(){struct timeval tv;gettimeofday(&tv,nullptr);return (uint
 static bool progress(uint64_t got,uint64_t total,void*){
     progNow=got;progTotal=total;if(!progStartedMs)progStartedMs=nowMs();
     uint64_t elapsed=nowMs()-progStartedMs;if(elapsed>=250&&got>0){progSpeedBps=(got*1000ULL)/elapsed;if(total>got&&progSpeedBps)progEtaSec=(total-got)/progSpeedBps;else progEtaSec=0;}
-    present();if(gPad>=0){OrbisPadData d;memset(&d,0,sizeof(d));if(scePadReadState(gPad,&d)>=0&&(d.buttons&ORBIS_PAD_BUTTON_CIRCLE)){if(confirmCancel()){downloadCancelled=true;return false;}}}return true;
+    static uint64_t lastProgressPresent=0;uint64_t now=nowMs();if(!gWallpaper||!gWallpaper->valid()||now-lastProgressPresent>=125){present();lastProgressPresent=now;}
+    if(gPad>=0){OrbisPadData d;memset(&d,0,sizeof(d));if(scePadReadState(gPad,&d)>=0&&(d.buttons&ORBIS_PAD_BUTTON_CIRCLE)){if(confirmCancel()){downloadCancelled=true;return false;}}}return true;
 }
 static void installStatus(const char*message,void*){appMessage=message?message:"";progTitle="تثبيت المود";present();}
 static void clearPreviewCache(){for(size_t i=0;i<previewCache.size();++i)delete previewCache[i];previewCache.clear();gPreview=nullptr;}
@@ -363,22 +367,41 @@ static bool loadDetailsImage(bool allowDownload){
 static void preloadVisiblePreviews(){size_t limit=shown.size()<12?shown.size():12;for(size_t i=0;i<limit;++i)preparePreview(shown[i],true);loadPreview(false);}
 static bool hasAnimatedPreview(){size_t limit=shown.size()<12?shown.size():12;for(size_t i=0;i<limit;++i){size_t idx=shown[i];if(idx<previewCache.size()&&previewCache[idx]&&previewCache[idx]->animated())return true;}return false;}
 static void refresh(){
-    clearPreviewCache();searchQuery.clear();screen=2;progTitle="الاتصال بموقع GTXMOD";progNow=progTotal=0;appMessage="جاري تحميل قائمة المودات";present();
+    clearPreviewCache();mods.clear();shown.clear();searchQuery.clear();screen=2;progTitle="الاتصال بموقع GTXMOD";progNow=progTotal=0;appMessage="جاري تهيئة الاتصال؛ المنشور سيُحمّل بعد إدخال كوده";present();
     if(httpReady){gtxhttp::shutdown();httpReady=false;}
     std::string err;trace("refresh: before HTTPS init");offline=false;
-    if(!gtxhttp::initialize(&err)){listError=err;mods.clear();offline=true;trace("refresh: HTTPS init failed");}
-    else{httpReady=true;trace("refresh: HTTPS init ok");if(!gtxcatalog::fetchMods(mods,&err)){listError=err;mods.clear();offline=true;trace("refresh: catalog request failed");}else{listError.clear();trace("refresh: catalog loaded");}}
+    if(!gtxhttp::initialize(&err)){listError=err;offline=true;trace("refresh: HTTPS init failed");}
+    else{httpReady=true;listError.clear();trace("refresh: HTTPS ready; catalog is fetched only by code");}
     if(offline){screen=4;appMessage.clear();present();return;}
-    rebuildShown();media=0;preloadVisiblePreviews();screen=0;appMessage.clear();present();
+    media=0;screen=6;appMessage.clear();present();
+}
+static std::string downloadedFileName(const std::string&url,const std::string&id){
+    std::string clean=url.substr(0,url.find_first_of("?#")),raw;size_t marker=clean.find("/file/");
+    if(marker!=std::string::npos){size_t keyEnd=clean.find('/',marker+6);if(keyEnd!=std::string::npos){size_t nameEnd=clean.find('/',keyEnd+1);raw=clean.substr(keyEnd+1,nameEnd==std::string::npos?std::string::npos:nameEnd-keyEnd-1);}}
+    if(raw.empty()){size_t slash=clean.find_last_of('/');if(slash!=std::string::npos)raw=clean.substr(slash+1);}
+    std::string decoded;for(size_t i=0;i<raw.size();++i){if(raw[i]=='%'&&i+2<raw.size()){
+        auto hex=[](char c)->int{if(c>='0'&&c<='9')return c-'0';if(c>='a'&&c<='f')return c-'a'+10;if(c>='A'&&c<='F')return c-'A'+10;return -1;};
+        int a=hex(raw[i+1]),b=hex(raw[i+2]);if(a>=0&&b>=0){decoded.push_back((char)(a*16+b));i+=2;continue;}}
+        decoded.push_back(raw[i]=='+'?'_':raw[i]);}
+    std::string name;for(size_t i=0;i<decoded.size()&&name.size()<120;++i){char c=decoded[i];if((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='.'||c=='-'||c=='_')name.push_back(c);else name.push_back('_');}
+    if(name.empty()||name=="."||name==".."||name.find('.')==std::string::npos)name=id+".zip";return name;
+}
+static bool archiveFileName(const std::string&name){std::string n=lowerAscii(name);return (n.size()>=4&&(n.substr(n.size()-4)==".zip"||n.substr(n.size()-4)==".rar"))||(n.size()>=3&&n.substr(n.size()-3)==".7z");}
+static bool archiveFileOnDisk(const std::string&path,const std::string&name){
+    FILE*f=fopen(path.c_str(),"rb");unsigned char h[8]={0};size_t n=f?fread(h,1,sizeof(h),f):0;if(f)fclose(f);
+    const bool zip=n>=4&&h[0]=='P'&&h[1]=='K'&&((h[2]==3&&h[3]==4)||(h[2]==5&&h[3]==6)||(h[2]==7&&h[3]==8));
+    const bool rar=n>=7&&h[0]=='R'&&h[1]=='a'&&h[2]=='r'&&h[3]=='!'&&h[4]==0x1a&&h[5]==0x07;
+    const bool seven=n>=6&&h[0]==0x37&&h[1]==0x7a&&h[2]==0xbc&&h[3]==0xaf&&h[4]==0x27&&h[5]==0x1c;
+    return zip||rar||seven||archiveFileName(name);
 }
 static void beginInstall(){
     if(shown.empty()||sel<0||sel>=(int)shown.size()){screen=3;installError="لا يوجد مود محدد";return;}
     const gtxcatalog::Mod &m=mods[shown[sel]];cleanupDownloadCache();screen=2;progTitle="";appMessage="";progNow=progTotal=progStartedMs=progSpeedBps=progEtaSec=0;present();
-    downloadCancelled=false;ensureDir("/data/GTXMOD");ensureDir("/data/GTXMOD/downloads");std::string err;std::string url=gtxcatalog::resolveUrl(m.download);std::string archiveExt=(url.find(".7z")!=std::string::npos||url.find(".7Z")!=std::string::npos)?".7z":".zip";std::string zip="/data/GTXMOD/downloads/"+m.id+archiveExt;
-    bool ok=!url.empty()&&gtxhttp::download(url,zip,progress,nullptr,&err);
-    installResults.clear();installError.clear();if(!ok&&downloadCancelled){unlink(zip.c_str());rmdir("/data/GTXMOD/downloads");screen=6;appMessage.clear();present();return;}if(!ok){unlink(zip.c_str());rmdir("/data/GTXMOD/downloads");installError=err.empty()?"رابط التنزيل غير صالح":err;installResults.push_back({"تنزيل ملف المود",false});screen=3;present();return;}
+    downloadCancelled=false;ensureDir("/data/GTXMOD");ensureDir("/data/GTXMOD/downloads");std::string err;std::string url=gtxcatalog::resolveUrl(m.download);std::string fileName=downloadedFileName(url,m.id);std::string localFile="/data/GTXMOD/downloads/"+m.id+"_"+fileName;
+    bool ok=!url.empty()&&gtxhttp::download(url,localFile,progress,nullptr,&err);
+    installResults.clear();installError.clear();if(!ok&&downloadCancelled){unlink(localFile.c_str());rmdir("/data/GTXMOD/downloads");screen=6;appMessage.clear();present();return;}if(!ok){unlink(localFile.c_str());rmdir("/data/GTXMOD/downloads");installError=err.empty()?"رابط التنزيل غير صالح":err;installResults.push_back({"تنزيل ملف المود",false});screen=3;present();return;}
     appMessage="اكتمل التنزيل؛ جاري فحص المود";progTitle="فحص وتثبيت المود";progTotal=progNow=0;present();
-    bool installedOk=gtxinstall::installZip(zip,m.id,installStatus,nullptr,installResults,&err);unlink(zip.c_str());rmdir("/data/GTXMOD/downloads");if(!installedOk)installError=err;
+    bool installedOk=archiveFileOnDisk(localFile,fileName)?gtxinstall::installZip(localFile,m.id,installStatus,nullptr,installResults,&err):gtxinstall::installDirectFile(localFile,fileName,m.id,installStatus,nullptr,installResults,&err);unlink(localFile.c_str());rmdir("/data/GTXMOD/downloads");if(!installedOk)installError=err;
     gtxinstall::listInstalled(installed,nullptr);screen=3;appMessage.clear();present();
 }
 static void beginOrbxInstall(){
@@ -390,17 +413,17 @@ static bool beginInstallByCode(){
     std::string wanted=lowerAscii(searchQuery);while(!wanted.empty()&&wanted[wanted.size()-1]==' ')wanted.erase(wanted.size()-1);
     size_t start=0;while(start<wanted.size()&&wanted[start]==' ')++start;if(start)wanted=wanted.substr(start);
     if(wanted.empty()){appMessage="اكتب الكود الأحمر أولاً";return false;}
-    for(int attempt=0;attempt<2;++attempt){
-        for(size_t i=0;i<mods.size();++i){if(!mods[i].code.empty()&&lowerAscii(mods[i].code)==wanted){shown.clear();shown.push_back(i);sel=0;focus=1;screen=1;beginInstall();return true;}}
-        if(attempt==0){std::string retryError;gtxcatalog::fetchMods(mods,&retryError);}
-    }
-    appMessage="لم يتم العثور على منشور بهذا الكود";return false;
+    screen=2;progTitle="البحث عن المنشور";appMessage="جاري البحث عن كود المنشور في الموقع";progNow=progTotal=0;present();
+    gtxcatalog::Mod found;std::string err;
+    if(!gtxcatalog::fetchModByCode(wanted,found,&err)){screen=5;progTitle.clear();appMessage=err.empty()?"لم يتم العثور على منشور بهذا الكود":err;return false;}
+    clearPreviewCache();mods.clear();shown.clear();mods.push_back(found);shown.push_back(0);sel=0;focus=1;media=0;detailsImage=0;
+    screen=1;appMessage.clear();beginInstall();return true;
 }
 int main(){
     setvbuf(stdout,0,_IONBF,0);trace("main entered");Scene2D scene(W,H,4);if(!scene.Init(0xC000000,2)){trace("Scene2D init failed");return 1;}scene.SetActiveFrameBuffer(0);gScene=&scene;trace("Scene2D init ok");
     {const char*fp[]={"/app0/assets/fonts/RussoOne-Regular.ttf","/app0/assets/fonts/Gontserrat-Regular.ttf","/app0/assets/fonts/GameStation-Regular.ttf"};for(const char*q:fp){if(scene.InitFont(&gEn,q,52)){trace(q);break;}}}trace("English font init ok");if(!scene.InitFont(&gAr,"/app0/assets/fonts/NotoSansArabic-Regular.ttf",43)){trace("arabic font warn");}trace("Arabic font init ok");
     PNG left("/app0/assets/images/GTX-side.png"),right("/app0/assets/images/GTX-side.png");gLeft=&left;gRight=&right;
-    PNG heroImage("/app0/assets/images/GTXMOD-header.png");gHero=&heroImage;trace("images loaded");if(scePadInit()<0){trace("scePadInit failed");return 4;}trace("scePadInit ok");OrbisUserServiceInitializeParams up;memset(&up,0,sizeof(up));up.priority=ORBIS_KERNEL_PRIO_FIFO_LOWEST;if(sceUserServiceInitialize(&up)<0){trace("user service init failed");return 5;}int uid=-1;if(sceUserServiceGetInitialUser(&uid)<0){trace("get initial user failed");return 6;}int pad=scePadOpen(uid,ORBIS_PAD_PORT_TYPE_STANDARD,0,0);if(pad<0){trace("scePadOpen failed");return 7;}gPad=pad;trace("pad opened");
+    PNG heroImage("/app0/assets/images/GTXMOD-header.png");gHero=&heroImage;trace("images loaded");PreviewImage wallpaper("/app0/assets/images/ui/wallpaper.gif");if(wallpaper.valid()){gWallpaper=&wallpaper;trace("silent wallpaper GIF loaded");}else trace("wallpaper GIF unavailable; using animated fallback");if(scePadInit()<0){trace("scePadInit failed");return 4;}trace("scePadInit ok");OrbisUserServiceInitializeParams up;memset(&up,0,sizeof(up));up.priority=ORBIS_KERNEL_PRIO_FIFO_LOWEST;if(sceUserServiceInitialize(&up)<0){trace("user service init failed");return 5;}int uid=-1;if(sceUserServiceGetInitialUser(&uid)<0){trace("get initial user failed");return 6;}int pad=scePadOpen(uid,ORBIS_PAD_PORT_TYPE_STANDARD,0,0);if(pad<0){trace("scePadOpen failed");return 7;}gPad=pad;trace("pad opened");
     listError="جاري تحميل موقع GTXMOD";uint32_t prev=0;bool run=true;refresh();if(!offline){gtxinstall::listInstalled(installed,nullptr);screen=6;present();}trace("first screen presented");while(run){OrbisPadData d;memset(&d,0,sizeof(d));if(scePadReadState(pad,&d)>=0){uint32_t cur=d.buttons,pressed=cur&~prev;prev=cur;
         if(screen==6){
             if(pressed&ORBIS_PAD_BUTTON_UP){installedSel=(installedSel+2)%3;present();}
@@ -453,7 +476,7 @@ int main(){
             else if(pressed&ORBIS_PAD_BUTTON_SQUARE){if(codeMode){beginInstallByCode();}else{savedSearchQuery=searchQuery;screen=0;category=savedCategory;sel=savedSel;focus=savedFocus;rebuildShown();if(shown.empty())listError="خطأ لم يتم العثور على المود";else listError.clear();loadPreview(false);}present();}
             else if(pressed&ORBIS_PAD_BUTTON_CIRCLE){searchQuery=savedSearchQuery;if(codeMode){screen=6;}else{screen=0;category=savedCategory;sel=savedSel;focus=savedFocus;rebuildShown();loadPreview(false);}present();}
         }
-    }if(screen==0&&hasAnimatedPreview())present();usleep(16000);}
+    }if(gWallpaper){static uint64_t lastWallpaperPresent=0;uint64_t t=nowMs();if(t-lastWallpaperPresent>=125){present();lastWallpaperPresent=t;}}else if(screen==0&&hasAnimatedPreview())present();usleep(16000);}
     scePadClose(pad);if(httpReady)gtxhttp::shutdown();trace("normal shutdown");if(bootLog){fclose(bootLog);bootLog=nullptr;}return 0;
 }
 

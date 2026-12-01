@@ -15,8 +15,16 @@ static const char *UA = "GTXMOD-Mod-Installer/1.00 (PS4 Homebrew)";
 static bool begins(const std::string &s, const char *p) { return s.compare(0, strlen(p), p) == 0; }
 static bool mediafirePage(const std::string &url) { return begins(url, "https://www.mediafire.com/file/"); }
 static bool mediafireDownload(const std::string &url) { return begins(url, "https://download") && url.find(".mediafire.com/") != std::string::npos; }
+static bool communityAsset(const std::string &url) {
+    const char *allowed[] = {
+        "https://raw.githubusercontent.com/appstorearbic-svg/gtxmod-ps4/main/assets/mods/community/",
+        "https://raw.githubusercontent.com/ALAM3ABOAT/GTXMOD-MODS/main/assets/mods/community/"
+    };
+    for (size_t i=0;i<sizeof(allowed)/sizeof(allowed[0]);++i) if (begins(url,allowed[i])) return true;
+    return false;
+}
 static bool trustedUrl(const std::string &url) {
-    if (!begins(url, "https://gtxmod-ps4.pages.dev/") && !mediafirePage(url) && !mediafireDownload(url)) return false;
+    if (!begins(url, "https://gtxmod-ps4.pages.dev/") && !communityAsset(url) && !mediafirePage(url) && !mediafireDownload(url)) return false;
     return url.find("\r") == std::string::npos && url.find("\n") == std::string::npos;
 }
 static std::string mediafireDirectUrl(const std::string &html) {

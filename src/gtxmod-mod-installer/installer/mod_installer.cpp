@@ -97,7 +97,7 @@ static std::string registryPath(){return std::string(GTX_DATA_ROOT)+"/installed.
 static std::string cleanField(std::string s){for(char &c:s)if(c=='\t'||c=='\r'||c=='\n')c=' ';return s;}
 static bool appendInstalled(const std::string&id,const std::vector<Planned>&planned,const std::vector<std::string>&xmlLines){
     if(!mkdirs(GTX_DATA_ROOT))return false;FILE*f=fopen(registryPath().c_str(),"ab");if(!f)return false;
-    fprintf(f,"MOD\t%s\n",cleanField(id).c_str());for(const Planned&p:planned)fprintf(f,"PATH\t%s\n",cleanField(p.destination).c_str());for(const std::string&l:xmlLines)fprintf(f,"XML\t%s\n",cleanField(l).c_str());fprintf(f,"END\n");bool ok=fflush(f)==0;fclose(f);return ok;
+    fprintf(f,"MOD\t%s\n",cleanField(id).c_str());for(const Planned&p:planned){fprintf(f,"PATH\t%s\n",cleanField(p.destination).c_str());if(!p.backup.empty())fprintf(f,"BACKUP\t%s\t%s\n",cleanField(p.destination).c_str(),cleanField(p.backup).c_str());}for(const std::string&l:xmlLines)fprintf(f,"XML\t%s\n",cleanField(l).c_str());fprintf(f,"END\n");bool ok=fflush(f)==0;fclose(f);return ok;
 }
 bool orbxReady(std::string *reason){
     std::string root=GTX_ORBX_ROOT;std::string gta=root+"/gta";std::string dlc=gta+"/dlclist.xml";std::string rpf=gta+"/rpf";
@@ -146,16 +146,40 @@ static bool genericInstallTree(const std::string&root,const std::string&modId,St
         else {size_t gta=rel.find("gta/");std::string inside=gta==std::string::npos?rel:rel.substr(gta);destination=std::string(GTX_ORBX_ROOT)+"/"+inside;}
         bool duplicate=false;for(const Planned&p:planned)if(p.destination==destination)duplicate=true;if(duplicate)continue;Planned p;p.destination=destination;p.existed=fileExists(destination);p.stage=root+"/"+raw;planned.push_back(p);
     }
-    if(planned.empty()){if(error){*error="لم يتم العثور على ملفات ORBX معروفة داخل الأرشيف";size_t shown=0;for(const std::string&f:files){if(shown>=4)break;if(shown==0)*error+="؛ الملفات المستخرجة: ";if(shown)*error+=" | ";*error+=f.substr(0,100);++shown;}if(shown==0)*error+="؛ لم تصل ملفات إلى مجلد التجهيز";}result(results,"فحص ملفات الأرشيف",false);return false;}
+    if(planned.empty()){if(error){*error="لم يتم العثور على ملفات مود معروفة في الملفات التي تم تجهيزها";size_t shown=0;for(const std::string&f:files){if(shown>=4)break;if(shown==0)*error+="؛ الملفات التي تم تجهيزها: ";if(shown)*error+=" | ";*error+=f.substr(0,100);++shown;}if(shown==0)*error+="؛ لم تصل ملفات إلى مجلد التجهيز";}result(results,"فحص ملفات المود",false);return false;}
     std::string xmlPath=std::string(GTX_ORBX_ROOT)+"/gta/dlclist.xml",oldXml,newXml;if(!xmlLines.empty()&&!readFile(xmlPath,oldXml,16*1024*1024)){if(error)*error="تعذر قراءة dlclist.xml";return false;}newXml=oldXml;if(!xmlLines.empty()){size_t close=newXml.rfind("</Paths>");if(close==std::string::npos){if(error)*error="لم يتم العثور على </Paths> في dlclist.xml";return false;}std::string add;for(const std::string&l:xmlLines)if(!hasXmlLine(newXml,l))add+="\t\t"+l+"\n";newXml.insert(close,add);}
-    for(Planned&p:planned){std::string parent=p.destination.substr(0,p.destination.find_last_of('/'));if(!mkdirs(parent)||!copyFile(p.stage,p.destination)){if(error)*error="فشل نقل ملف ORBX إلى مساره";return false;}std::string message="استبدال "+p.destination;result(results,message.c_str(),true);}
-    if(!xmlLines.empty()&&!atomicWrite(xmlPath,newXml)){if(error)*error="تعذر تحديث dlclist.xml";return false;}if(!xmlLines.empty())result(results,"تحديث dlclist.xml",true);if(!appendInstalled(modId,planned,xmlLines)){if(error)*error="تم التثبيت لكن تعذر حفظ سجل الحذف";return false;}result(results,"تثبيت ملفات الأرشيف",true);return true;
+    std::string backupDir;for(const Planned&p:planned)if(p.existed){if(!uniqueBackupDirectory(backupDir)){if(error)*error="تعذر إنشاء مجلد النسخ الاحتياطية";return false;}break;}
+    for(size_t i=0;i<planned.size();++i)if(planned[i].existed){planned[i].backup=backupDir+"/"+std::to_string(i)+".bak";if(!copyFile(planned[i].destination,planned[i].backup)){removeTree(backupDir);if(error)*error="تعذر حفظ النسخة الأصلية قبل الاستبدال";result(results,"حفظ النسخة الاحتياطية",false);return false;}}
+    size_t installedCount=0;auto rollback=[&](){bool restored=true;for(size_t i=0;i<installedCount;++i){if(planned[i].existed){if(planned[i].backup.empty()||!copyFile(planned[i].backup,planned[i].destination))restored=false;}else if(unlink(planned[i].destination.c_str())!=0&&errno!=ENOENT)restored=false;}if(!backupDir.empty()&&restored)removeTree(backupDir);return restored;};
+    for(Planned&p:planned){std::string parent=p.destination.substr(0,p.destination.find_last_of('/'));if(!mkdirs(parent)||!copyFile(p.stage,p.destination)){rollback();if(error)*error="فشل نقل ملف المود إلى مساره؛ تمت إعادة الملفات الأصلية";result(results,"نقل ملفات المود",false);return false;}++installedCount;std::string message="استبدال "+p.destination;result(results,message.c_str(),true);}
+    if(!xmlLines.empty()&&!atomicWrite(xmlPath,newXml)){rollback();if(error)*error="تعذر تحديث dlclist.xml؛ تمت إعادة الملفات الأصلية";return false;}if(!xmlLines.empty())result(results,"تحديث dlclist.xml",true);if(!appendInstalled(modId,planned,xmlLines)){rollback();if(!xmlLines.empty())atomicWrite(xmlPath,oldXml);if(error)*error="تم التثبيت لكن تعذر حفظ السجل؛ تمت إعادة الملفات الأصلية";return false;}result(results,"تثبيت ملفات المود",true);return true;
 }
 static bool extractZipTree(mz_zip_archive&zip,const std::string&root){const mz_uint n=mz_zip_reader_get_num_files(&zip);for(mz_uint i=0;i<n;++i){mz_zip_archive_file_stat st;if(!mz_zip_reader_file_stat(&zip,i,&st)||st.m_is_directory||!safeZipName(st.m_filename))continue;std::string out=root+"/"+st.m_filename,parent=out.substr(0,out.find_last_of('/'));if(!mkdirs(parent)||!mz_zip_reader_extract_to_file(&zip,i,out.c_str(),0))return false;}return true;}
 
 static bool looksRar(const std::string&path){FILE*f=fopen(path.c_str(),"rb");if(!f)return false;unsigned char sig[7]={0};size_t n=fread(sig,1,7,f);fclose(f);return n>=4&&sig[0]==0x52&&sig[1]==0x61&&sig[2]==0x72&&sig[3]==0x21;}
 static bool extractRarTree(const std::string&path,const std::string&root,std::string*error){return extractRarArchive(path,root,error);}
 static bool looks7z(const std::string&path){FILE*f=fopen(path.c_str(),"rb");if(!f)return false;unsigned char sig[6]={0};size_t n=fread(sig,1,6,f);fclose(f);return n==6&&sig[0]==0x37&&sig[1]==0x7A&&sig[2]==0xBC&&sig[3]==0xAF&&sig[4]==0x27&&sig[5]==0x1C;}
+bool installDirectFile(const std::string&filePath,const std::string&fileName,const std::string&modId,StatusCallback status,void*context,std::vector<Result>&results,std::string*error){
+    results.clear();if(error)error->clear();std::string why;
+    say(status,context,"فحص الملف المباشر");if(!orbxReady(&why)){if(error)*error=why;result(results,"العثور على ORBX",false);return false;}result(results,"العثور على ORBX",true);
+    struct stat st;if(stat(filePath.c_str(),&st)!=0||!S_ISREG(st.st_mode)||st.st_size<=0||st.st_size>1024LL*1024*1024){if(error)*error="الملف المباشر غير صالح أو حجمه أكبر من الحد المسموح";result(results,"فحص الملف المباشر",false);return false;}
+    bool simpleName=!fileName.empty();for(unsigned char c:fileName)if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='.'||c=='-'||c=='_'))simpleName=false;
+    if(!safeZipName(fileName)||fileName.find('/')!=std::string::npos||!simpleName||!knownPayload(fileName)){if(error)*error="اسم الملف أو امتداده غير مدعوم";result(results,"فحص امتداد الملف",false);return false;}
+    if(!safeParent(modId)){if(error)*error="معرّف المود غير صالح لإنشاء مسار التثبيت";result(results,"فحص معرّف المود",false);return false;}
+    const std::string expanded=std::string(GTX_DATA_ROOT)+"/staging/direct_"+modId;
+    removeTree(expanded);if(!mkdirs(expanded)){if(error)*error="تعذر إنشاء مجلد تجهيز الملف المباشر";return false;}
+    const std::string lowerName=lowerAscii(fileName);
+    std::string relative;
+    if(lowerName=="dlc.rpf")relative=modId+"/dlc.rpf";
+    else if(lowerName=="vehicles.rpf"||lowerName=="rockstar_logos.bik")relative=fileName;
+    else relative="gta/"+fileName;
+    const std::string staged=expanded+"/"+relative;
+    const std::string parent=staged.substr(0,staged.find_last_of('/'));
+    if(!mkdirs(parent)||!copyFile(filePath,staged)){removeTree(expanded);if(error)*error="تعذر تجهيز الملف المباشر للتثبيت";result(results,"تجهيز الملف المباشر",false);return false;}
+    say(status,context,"نقل الملف المباشر إلى مساره داخل ORBX");
+    const bool ok=genericInstallTree(expanded,modId,status,context,results,error);
+    removeTree(expanded);return ok;
+}
 bool installZip(const std::string &zipPath,const std::string &modId,StatusCallback status,void *context,std::vector<Result> &results,std::string *error){
     results.clear();if(error)error->clear();std::string why;
     say(status,context,"فحص مسارات ORBX");if(!orbxReady(&why)){if(error)*error=why;result(results,"العثور على ORBX",false);return false;}result(results,"العثور على ORBX",true);
@@ -173,7 +197,7 @@ bool installZip(const std::string &zipPath,const std::string &modId,StatusCallba
 bool listInstalled(std::vector<InstalledMod>&out,std::string*){
     out.clear();FILE*f=fopen(registryPath().c_str(),"rb");char line[2048];InstalledMod cur;bool open=false;
     if(f){
-    while(fgets(line,sizeof(line),f)){size_t n=strlen(line);while(n&&(line[n-1]=='\n'||line[n-1]=='\r'))line[--n]=0;std::string s(line);if(s.compare(0,4,"MOD\t")==0){if(open)out.push_back(cur);cur=InstalledMod();cur.id=s.substr(4);open=true;}else if(open&&s.compare(0,5,"PATH\t")==0)cur.paths.push_back(s.substr(5));else if(open&&s.compare(0,4,"XML\t")==0)cur.xmlLines.push_back(s.substr(4));else if(open&&s=="END"){out.push_back(cur);cur=InstalledMod();open=false;}}
+    while(fgets(line,sizeof(line),f)){size_t n=strlen(line);while(n&&(line[n-1]=='\n'||line[n-1]=='\r'))line[--n]=0;std::string s(line);if(s.compare(0,4,"MOD\t")==0){if(open)out.push_back(cur);cur=InstalledMod();cur.id=s.substr(4);open=true;}else if(open&&s.compare(0,5,"PATH\t")==0)cur.paths.push_back(s.substr(5));else if(open&&s.compare(0,7,"BACKUP\t")==0){size_t tab=s.find('\t',7);if(tab!=std::string::npos){Backup b;b.destination=s.substr(7,tab-7);b.backupPath=s.substr(tab+1);cur.backups.push_back(b);}}else if(open&&s.compare(0,4,"XML\t")==0)cur.xmlLines.push_back(s.substr(4));else if(open&&s=="END"){out.push_back(cur);cur=InstalledMod();open=false;}}
     if(open)out.push_back(cur);fclose(f);}
     std::string xml;const std::string xmlPath=std::string(GTX_ORBX_ROOT)+"/gta/dlclist.xml";const std::string prefix="<Item>/data/orbx/gta/rpf/dlc_addon/";
     if(readFile(xmlPath,xml,16*1024*1024)){
@@ -194,9 +218,18 @@ static bool xmlLineForDlcPath(const std::string&path,std::string&line){
 }
 bool removeInstalled(const InstalledMod&mod,std::vector<Result>&results,std::string*error){
     results.clear();bool ok=true;std::vector<std::string> xmlLines=mod.xmlLines;
-    for(const std::string&p:mod.paths){std::string derived;if(xmlLineForDlcPath(p,derived))xmlLines.push_back(derived);if(p.compare(0,strlen(GTX_ORBX_ROOT),GTX_ORBX_ROOT)!=0){ok=false;result(results,"مسار غير مسموح",false);continue;}if(unlink(p.c_str())==0||errno==ENOENT){std::string parent=p.substr(0,p.find_last_of('/'));rmdir(parent.c_str());result(results,"حذف ملف المود أو أنه محذوف مسبقاً",true);}else{ok=false;result(results,"حذف ملف المود",false);}}
-    if(!xmlLines.empty()){std::string xml=std::string(GTX_ORBX_ROOT)+"/gta/dlclist.xml";if(removeXmlLines(xml,xmlLines))result(results,"حذف أسطر DLC",true);else{ok=false;result(results,"حذف أسطر DLC",false);}}
-    if(ok){std::vector<InstalledMod> all;listInstalled(all,nullptr);std::string db;for(const auto&m:all){bool samePath=false;for(const auto&p:m.paths)for(const auto&q:mod.paths)if(p==q)samePath=true;if(m.id==mod.id||samePath)continue;db+="MOD\t"+cleanField(m.id)+"\n";for(const auto&p:m.paths)db+="PATH\t"+cleanField(p)+"\n";for(const auto&l:m.xmlLines)db+="XML\t"+cleanField(l)+"\n";db+="END\n";}if(!atomicWrite(registryPath(),db))ok=false;}
+    const std::string backupPrefix=std::string(GTX_DATA_ROOT)+"/backups/";
+    for(const std::string&p:mod.paths){std::string derived;if(xmlLineForDlcPath(p,derived))xmlLines.push_back(derived);if(p.compare(0,strlen(GTX_ORBX_ROOT),GTX_ORBX_ROOT)!=0){ok=false;result(results,"مسار غير مسموح",false);continue;}
+        std::string backupPath;for(const Backup&b:mod.backups)if(b.destination==p){backupPath=b.backupPath;break;}
+        if(!backupPath.empty()){
+            if(backupPath.compare(0,backupPrefix.size(),backupPrefix)!=0||backupPath.find("..")!=std::string::npos||backupPath.find('\\')!=std::string::npos||!fileExists(backupPath)){ok=false;result(results,"تعذر العثور على النسخة الاحتياطية",false);continue;}
+            if(!copyFile(backupPath,p)){ok=false;result(results,"استعادة النسخة الأصلية",false);continue;}
+            if(unlink(backupPath.c_str())!=0){ok=false;result(results,"حذف النسخة الاحتياطية المستعادة",false);continue;}
+            std::string backupDir=backupPath.substr(0,backupPath.find_last_of('/'));rmdir(backupDir.c_str());result(results,"استعادة النسخة الأصلية",true);
+        }else if(unlink(p.c_str())==0||errno==ENOENT){std::string parent=p.substr(0,p.find_last_of('/'));rmdir(parent.c_str());result(results,"حذف ملف المود أو أنه محذوف مسبقاً",true);}else{ok=false;result(results,"حذف ملف المود",false);}
+    }
+    if(ok&&!xmlLines.empty()){std::string xml=std::string(GTX_ORBX_ROOT)+"/gta/dlclist.xml";if(removeXmlLines(xml,xmlLines))result(results,"حذف أسطر DLC",true);else{ok=false;result(results,"حذف أسطر DLC",false);}}
+    if(ok){std::vector<InstalledMod> all;listInstalled(all,nullptr);std::string db;for(const auto&m:all){bool samePath=false;for(const auto&p:m.paths)for(const auto&q:mod.paths)if(p==q)samePath=true;if(m.id==mod.id||samePath)continue;db+="MOD\t"+cleanField(m.id)+"\n";for(const auto&p:m.paths)db+="PATH\t"+cleanField(p)+"\n";for(const Backup&b:m.backups)db+="BACKUP\t"+cleanField(b.destination)+"\t"+cleanField(b.backupPath)+"\n";for(const auto&l:m.xmlLines)db+="XML\t"+cleanField(l)+"\n";db+="END\n";}if(!atomicWrite(registryPath(),db))ok=false;}
     if(!ok&&error)*error="تعذر حذف بعض ملفات المود";return ok;
 }
 }

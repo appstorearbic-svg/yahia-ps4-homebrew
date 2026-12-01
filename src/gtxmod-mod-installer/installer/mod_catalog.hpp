@@ -6,5 +6,5 @@ struct Mod { std::string id,name,category,description,image,video,download,size,
 extern const char *const categories[];
 extern const size_t categoryCount;
 std::string resolveUrl(const std::string &path);
-bool fetchMods(std::vector<Mod> &mods,std::string *error=nullptr);
+bool fetchModByCode(const std::string &code,Mod &mod,std::string *error=nullptr);
 }
