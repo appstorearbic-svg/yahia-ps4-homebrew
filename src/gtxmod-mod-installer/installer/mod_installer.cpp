@@ -232,10 +232,28 @@ static bool xmlLineForDlcPath(const std::string&path,std::string&line){
     std::string parent=path.substr(prefix.size(),path.size()-prefix.size()-suffix.size());if(!safeParent(parent))return false;
     line="<Item>/data/orbx/gta/rpf/dlc_addon/"+parent+"/</Item>";return true;
 }
+static bool removeRegistryRecord(const InstalledMod&mod,std::string*error){
+    std::string raw;if(!readFile(registryPath(),raw,16*1024*1024)){if(error)*error="تعذر قراءة سجل المودات بعد الحذف";return false;}
+    std::string out,block;bool skip=false,found=false;size_t p=0;
+    while(p<=raw.size()){
+        size_t e=raw.find('\n',p);std::string line=raw.substr(p,e==std::string::npos?raw.size()-p:e-p);
+        if(line.compare(0,4,"MOD\t")==0){if(!block.empty()&&!skip)out+=block;block=line+"\n";skip=line.substr(4)==mod.id;}
+        else if(!block.empty()){
+            block+=line;if(e!=std::string::npos)block+='\n';
+            if(line=="END"){if(skip)found=true;else out+=block;block.clear();skip=false;}
+        }else if(e!=std::string::npos){out+=line;out+='\n';}
+        if(e==std::string::npos)break;p=e+1;
+    }
+    if(!block.empty()){if(skip)found=true;else out+=block;}
+    if(!found)return true;
+    if(!atomicWrite(registryPath(),out)){if(error)*error="تعذر تحديث سجل المودات بعد إزالة المنشور";return false;}
+    return true;
+}
 bool removeInstalled(const InstalledMod&mod,std::vector<Result>&results,std::string*error){
-    results.clear();bool ok=true;std::vector<std::string> xmlLines=mod.xmlLines;
+    results.clear();if(error)error->clear();if(mod.paths.empty()&&mod.xmlLines.empty()){if(error)*error="لا توجد مسارات محفوظة لهذا المود؛ لم يتم تنفيذ حذف وهمي";result(results,"العثور على مسارات المود المسجلة",false);return false;}bool ok=true;std::vector<std::string> xmlLines=mod.xmlLines;
     const std::string backupPrefix=std::string(GTX_DATA_ROOT)+"/backups/";
-    for(const std::string&p:mod.paths){std::string derived;if(xmlLineForDlcPath(p,derived))xmlLines.push_back(derived);if(p.compare(0,strlen(GTX_ORBX_ROOT),GTX_ORBX_ROOT)!=0){ok=false;result(results,"مسار غير مسموح",false);continue;}
+    std::vector<std::string> paths;for(const std::string&p:mod.paths){bool duplicate=false;for(const std::string&seen:paths)if(seen==p)duplicate=true;if(!duplicate)paths.push_back(p);}
+    for(const std::string&p:paths){std::string derived;if(xmlLineForDlcPath(p,derived))xmlLines.push_back(derived);const std::string root=std::string(GTX_ORBX_ROOT)+"/";if(p.compare(0,root.size(),root)!=0||p.find("..")!=std::string::npos||p.find('\\')!=std::string::npos){ok=false;result(results,"مسار غير مسموح",false);continue;}
         std::string backupPath;for(const Backup&b:mod.backups)if(b.destination==p){backupPath=b.backupPath;break;}
         if(!backupPath.empty()){
             if(backupPath.compare(0,backupPrefix.size(),backupPrefix)!=0||backupPath.find("..")!=std::string::npos||backupPath.find('\\')!=std::string::npos||!fileExists(backupPath)){ok=false;result(results,"تعذر العثور على النسخة الاحتياطية",false);continue;}
@@ -245,7 +263,7 @@ bool removeInstalled(const InstalledMod&mod,std::vector<Result>&results,std::str
         }else if(unlink(p.c_str())==0||errno==ENOENT){std::string parent=p.substr(0,p.find_last_of('/'));rmdir(parent.c_str());result(results,"حذف ملف المود أو أنه محذوف مسبقاً",true);}else{ok=false;result(results,"حذف ملف المود",false);}
     }
     if(ok&&!xmlLines.empty()){std::string xml=std::string(GTX_ORBX_ROOT)+"/gta/dlclist.xml";if(removeXmlLines(xml,xmlLines))result(results,"حذف أسطر DLC",true);else{ok=false;result(results,"حذف أسطر DLC",false);}}
-    if(ok){std::vector<InstalledMod> all;listInstalled(all,nullptr);std::string db;for(const auto&m:all){bool samePath=false;for(const auto&p:m.paths)for(const auto&q:mod.paths)if(p==q)samePath=true;if(m.id==mod.id||samePath)continue;db+="MOD\t"+cleanField(m.id)+"\n";if(!m.name.empty())db+="NAME\t"+cleanField(m.name)+"\n";if(!m.image.empty())db+="IMAGE\t"+cleanField(m.image)+"\n";for(const auto&p:m.paths)db+="PATH\t"+cleanField(p)+"\n";for(const Backup&b:m.backups)db+="BACKUP\t"+cleanField(b.destination)+"\t"+cleanField(b.backupPath)+"\n";for(const auto&l:m.xmlLines)db+="XML\t"+cleanField(l)+"\n";db+="END\n";}if(!atomicWrite(registryPath(),db))ok=false;}
-    if(!ok&&error)*error="تعذر حذف بعض ملفات المود";return ok;
+    if(ok&&!removeRegistryRecord(mod,error)){ok=false;result(results,"إزالة سجل المنشور",false);}else if(ok)result(results,"إزالة سجل المنشور",true);
+    if(!ok&&error&&error->empty())*error="تعذر حذف بعض ملفات المود؛ راجع نتيجة كل مسار قبل إعادة المحاولة";return ok;
 }
 }

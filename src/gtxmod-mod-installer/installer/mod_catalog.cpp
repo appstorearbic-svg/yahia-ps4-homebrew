@@ -9,18 +9,21 @@ const size_t categoryCount=sizeof(categories)/sizeof(categories[0]);
 static const char *BASE="https://gtxmod-ps4.pages.dev/";
 
 std::string resolveUrl(const std::string &path){
-    if(path.compare(0,7,"http://")==0||path.compare(0,8,"https://")==0){
+    std::string candidate=path;
+    if(candidate.compare(0,2,"//")==0)candidate="https:"+candidate;
+    if(candidate.compare(0,7,"http://")==0||candidate.compare(0,8,"https://")==0){
         const std::string trusted="https://gtxmod-ps4.pages.dev/";
-        if(path.compare(0,trusted.size(),trusted)==0 && path.find_first_of("\r\n") == std::string::npos)return path;
+        if(candidate.compare(0,trusted.size(),trusted)==0 && candidate.find_first_of("\r\n") == std::string::npos)return candidate;
         const std::string primaryAssets="https://raw.githubusercontent.com/appstorearbic-svg/gtxmod-ps4/main/assets/mods/community/";
         const std::string secondaryAssets="https://raw.githubusercontent.com/ALAM3ABOAT/GTXMOD-MODS/main/assets/mods/community/";
-        if((path.compare(0,primaryAssets.size(),primaryAssets)==0||path.compare(0,secondaryAssets.size(),secondaryAssets)==0)&&path.find_first_of("\r\n")==std::string::npos)return path;
+        if((candidate.compare(0,primaryAssets.size(),primaryAssets)==0||candidate.compare(0,secondaryAssets.size(),secondaryAssets)==0)&&candidate.find_first_of("\r\n")==std::string::npos)return candidate;
         const std::string mediafire="https://www.mediafire.com/file/";
-        if(path.compare(0,mediafire.size(),mediafire)==0 && path.find_first_of("\r\n") == std::string::npos)return path;
+        if(candidate.compare(0,mediafire.size(),mediafire)==0 && candidate.find_first_of("\r\n") == std::string::npos)return candidate;
         return std::string();
     }
-    if(path.empty()||path[0]=='/'||path.find("..")!=std::string::npos||path.find_first_of("\\\r\n")!=std::string::npos)return std::string();
-    return std::string(BASE)+path;
+    while(!candidate.empty()&&candidate[0]=='/')candidate.erase(0,1);
+    if(candidate.empty()||candidate.find("..")!=std::string::npos||candidate.find_first_of("\\\r\n")!=std::string::npos)return std::string();
+    return std::string(BASE)+candidate;
 }
 
 bool fetchModByCode(const std::string &input,Mod &mod,std::string *error){

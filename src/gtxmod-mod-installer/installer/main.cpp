@@ -248,8 +248,10 @@ static void drawSiteName(){
 static void drawInstalledList(){
     animatedBG();proHeader();smart(gScene,"المودات المثبتة",1700,210,WHITE);
     if(installed.empty()){smart(gScene,"لا توجد مودات مثبتة",1700,460,MUTED);smart(gScene,"O رجوع",1700,850,WHITE);return;}
-    for(size_t i=0;i<installed.size()&&i<6;++i){int y=285+(int)i*90;bool a=(int)i==installedSel;box(180,y,1500,64,a?Color{12,42,74}:PANEL,a?GOLD:Color{27,76,145});smart(gScene,crop(installedName(installed[i]),56),1600,y+42,a?GOLD:WHITE);}
-    smart(gScene,"X عرض المود   O رجوع",1700,870,WHITE);
+    size_t start=installedSel>5?(size_t)installedSel-5:0;
+    for(size_t row=0;row<6&&start+row<installed.size();++row){size_t index=start+row;int y=265+(int)row*92;bool a=(int)index==installedSel;box(180,y,1500,68,a?Color{12,42,74}:PANEL,a?GOLD:Color{27,76,145});smart(gScene,crop(installedName(installed[index]),56),1600,y+44,a?GOLD:WHITE);}
+    char position[64];snprintf(position,sizeof(position),"%d / %d",installedSel+1,(int)installed.size());smart(gScene,position,260,850,BLUE);
+    smart(gScene,"فوق/تحت للتنقل   X عرض المود   O رجوع",1700,870,WHITE);
 }
 static void drawDeleteDetails(){
     animatedBG();proHeader();box(120,170,1680,700,DEEP,{29,99,208});smart(gScene,"تفاصيل المود المحدد للحذف",1660,245,WHITE);
@@ -352,14 +354,28 @@ static bool progress(uint64_t got,uint64_t total,void*){
 static void installStatus(const char*message,void*){appMessage=message?message:"";progTitle="تثبيت المود";present();}
 static void clearPreviewCache(){for(size_t i=0;i<previewCache.size();++i)delete previewCache[i];previewCache.clear();gPreview=nullptr;}
 static std::string previewFile(const gtxcatalog::Mod&m){ensureDir("/data/GTXMOD");ensureDir("/data/GTXMOD/previews");return std::string("/data/GTXMOD/previews/")+m.id+".media";}
+static std::string resolveImageUrl(const std::string&image){
+    std::string url=gtxcatalog::resolveUrl(image);if(url.empty())return std::string();
+    const std::string imageApi="https://gtxmod-ps4.pages.dev/api/img?";
+    if(url.compare(0,imageApi.size(),imageApi)!=0)return url;
+    std::string target,error;if(!gtxhttp::getText(url,target,&error))return std::string();
+    while(!target.empty()&&(target[0]==' '||target[0]=='\t'||target[0]=='\r'||target[0]=='\n'))target.erase(0,1);
+    while(!target.empty()&&(target[target.size()-1]==' '||target[target.size()-1]=='\t'||target[target.size()-1]=='\r'||target[target.size()-1]=='\n'))target.erase(target.size()-1);
+    return gtxcatalog::resolveUrl(target);
+}
+static bool downloadImage(const std::string&image,const std::string&path,std::string*error){
+    std::string url=resolveImageUrl(image);if(url.empty()){if(error)*error="تعذر تحويل رابط صورة المنشور إلى ملف صورة مباشر";return false;}
+    return gtxhttp::download(url,path,nullptr,nullptr,error);
+}
 static bool preparePreview(size_t modIndex,bool allowDownload){
     if(modIndex>=mods.size())return false;
     if(previewCache.size()<mods.size())previewCache.resize(mods.size(),nullptr);
     if(previewCache[modIndex]&&previewCache[modIndex]->valid())return true;
     const gtxcatalog::Mod&m=mods[modIndex];if(m.image.empty())return false;
     std::string path=previewFile(m);
-    if(access(path.c_str(),F_OK)!=0){if(!allowDownload)return false;std::string u=gtxcatalog::resolveUrl(m.image),e;if(u.empty()||!gtxhttp::download(u,path,nullptr,nullptr,&e))return false;}
-    PreviewImage *loaded=new PreviewImage(path.c_str());if(!loaded->valid()){delete loaded;return false;}previewCache[modIndex]=loaded;return true;
+    if(access(path.c_str(),F_OK)==0){PreviewImage*cached=new PreviewImage(path.c_str());if(cached->valid()){previewCache[modIndex]=cached;return true;}delete cached;unlink(path.c_str());}
+    if(!allowDownload)return false;std::string error;if(!downloadImage(m.image,path,&error)){unlink(path.c_str());return false;}
+    PreviewImage *loaded=new PreviewImage(path.c_str());if(!loaded->valid()){delete loaded;unlink(path.c_str());return false;}previewCache[modIndex]=loaded;return true;
 }
 static bool ensureDir(const char*);
 static void loadPreview(bool allowDownload){gPreview=nullptr;if(shown.empty()||sel<0||sel>=(int)shown.size()||media!=0)return;size_t modIndex=shown[(size_t)sel];if(preparePreview(modIndex,allowDownload))gPreview=previewCache[modIndex];}
@@ -368,16 +384,28 @@ static bool loadDetailsImage(bool allowDownload){
     const gtxcatalog::Mod&m=mods[shown[(size_t)sel]];if(m.images.empty())return false;
     if(detailsImage<0)detailsImage=(int)m.images.size()-1;if(detailsImage>=(int)m.images.size())detailsImage=0;
     std::string path=std::string("/data/GTXMOD/previews/")+m.id+"_detail_"+std::to_string(detailsImage)+".media";ensureDir("/data/GTXMOD");ensureDir("/data/GTXMOD/previews");
-    if(access(path.c_str(),F_OK)!=0){if(!allowDownload)return false;std::string u=gtxcatalog::resolveUrl(m.images[(size_t)detailsImage]),e;if(u.empty()||!gtxhttp::download(u,path,nullptr,nullptr,&e))return false;}
-    PreviewImage *p=new PreviewImage(path.c_str());if(!p->valid()){delete p;return false;}gDetailsPreview=p;return true;
+    if(access(path.c_str(),F_OK)==0){PreviewImage*p=new PreviewImage(path.c_str());if(p->valid()){gDetailsPreview=p;return true;}delete p;unlink(path.c_str());}
+    if(!allowDownload)return false;std::string error;if(!downloadImage(m.images[(size_t)detailsImage],path,&error)){unlink(path.c_str());return false;}
+    PreviewImage *p=new PreviewImage(path.c_str());if(!p->valid()){delete p;unlink(path.c_str());return false;}gDetailsPreview=p;return true;
 }
 static std::string installedPreviewFile(const std::string&id){std::string token;for(unsigned char c:id)token.push_back(((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='-'||c=='_')?(char)c:'_');if(token.empty())token="unknown";return std::string("/data/GTXMOD/previews/delete_")+token+".media";}
+static bool loadInstalledPreviewUrl(const std::string&image,const std::string&path,bool allowDownload){
+    if(image.empty())return false;
+    if(access(path.c_str(),F_OK)==0){PreviewImage*p=new PreviewImage(path.c_str());if(p->valid()){gDeletePreview=p;return true;}delete p;unlink(path.c_str());}
+    if(!allowDownload)return false;
+    std::string error;unlink(path.c_str());if(!downloadImage(image,path,&error)){unlink(path.c_str());return false;}
+    PreviewImage*p=new PreviewImage(path.c_str());if(!p->valid()){delete p;unlink(path.c_str());return false;}gDeletePreview=p;return true;
+}
 static bool loadInstalledPreview(bool allowDownload){
     delete gDeletePreview;gDeletePreview=nullptr;if(installedSel<0||installedSel>=(int)installed.size())return false;
-    const gtxinstall::InstalledMod&m=installed[(size_t)installedSel];if(m.image.empty())return false;
-    ensureDir("/data/GTXMOD");ensureDir("/data/GTXMOD/previews");std::string path=installedPreviewFile(m.id);
-    if(access(path.c_str(),F_OK)!=0){if(!allowDownload)return false;std::string url=gtxcatalog::resolveUrl(m.image),error;if(url.empty()||!gtxhttp::download(url,path,nullptr,nullptr,&error))return false;}
-    PreviewImage*p=new PreviewImage(path.c_str());if(!p->valid()){delete p;return false;}gDeletePreview=p;return true;
+    gtxinstall::InstalledMod&m=installed[(size_t)installedSel];ensureDir("/data/GTXMOD");ensureDir("/data/GTXMOD/previews");std::string path=installedPreviewFile(m.id);
+    if(loadInstalledPreviewUrl(m.image,path,allowDownload))return true;
+    if(!allowDownload)return false;
+    std::vector<std::string> ids(1,m.id);std::vector<gtxcatalog::Mod> latest;
+    if(!gtxcatalog::fetchModsByIds(ids,latest,nullptr)||latest.empty())return false;
+    std::string freshImage=latest[0].image;if(freshImage.empty()&&!latest[0].images.empty())freshImage=latest[0].images[0];if(freshImage.empty())return false;
+    if(freshImage!=m.image){m.image=freshImage;std::string freshName=m.name.empty()?latest[0].name:m.name;gtxinstall::setInstalledPostMetadata(m.id,freshName,m.image,nullptr);}
+    return loadInstalledPreviewUrl(m.image,path,true);
 }
 static void preloadVisiblePreviews(){size_t limit=shown.size()<12?shown.size():12;for(size_t i=0;i<limit;++i)preparePreview(shown[i],true);loadPreview(false);}
 static bool hasAnimatedPreview(){size_t limit=shown.size()<12?shown.size():12;for(size_t i=0;i<limit;++i){size_t idx=shown[i];if(idx<previewCache.size()&&previewCache[idx]&&previewCache[idx]->animated())return true;}return false;}
@@ -458,15 +486,15 @@ int main(){
             else if(pressed&ORBIS_PAD_BUTTON_CIRCLE){present();}
         }
         else if(screen==7){
-            if(pressed&ORBIS_PAD_BUTTON_UP){if(installedSel>0)--installedSel;present();}
-            else if(pressed&ORBIS_PAD_BUTTON_DOWN){int visible=(int)std::min((size_t)6,installed.size());if(installedSel+1<visible)++installedSel;present();}
+            if(pressed&ORBIS_PAD_BUTTON_UP){if(!installed.empty())installedSel=installedSel==0?(int)installed.size()-1:installedSel-1;present();}
+            else if(pressed&ORBIS_PAD_BUTTON_DOWN){if(!installed.empty())installedSel=(installedSel+1)%(int)installed.size();present();}
             else if(pressed&ORBIS_PAD_BUTTON_CROSS){if(!installed.empty()){screen=8;present();loadInstalledPreview(true);present();}}
             else if(pressed&ORBIS_PAD_BUTTON_CIRCLE){screen=6;installedSel=0;present();}
         }
         else if(screen==8){
             if(pressed&ORBIS_PAD_BUTTON_CIRCLE){delete gDeletePreview;gDeletePreview=nullptr;screen=7;present();}
             else if(pressed&ORBIS_PAD_BUTTON_CROSS&&installedSel>=0&&installedSel<(int)installed.size()){
-                installResults.clear();installError.clear();bool removed=gtxinstall::removeInstalled(installed[(size_t)installedSel],installResults,&installError);delete gDeletePreview;gDeletePreview=nullptr;if(removed){installed.erase(installed.begin()+installedSel);if(installedSel>=(int)installed.size())installedSel=installed.empty()?0:(int)installed.size()-1;screen=7;}else{resultReturnScreen=7;screen=3;}present();
+                installResults.clear();installError.clear();bool removed=gtxinstall::removeInstalled(installed[(size_t)installedSel],installResults,&installError);delete gDeletePreview;gDeletePreview=nullptr;if(removed){installed.erase(installed.begin()+installedSel);if(installedSel>=(int)installed.size())installedSel=0;screen=7;}else{resultReturnScreen=7;screen=3;}present();
             }
         }
         else if(screen==0){
