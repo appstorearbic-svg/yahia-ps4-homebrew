@@ -66,6 +66,7 @@ jobs:
           export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
           export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu
           cd src/gtxmod-mod-installer
+          make clean
           make -j2
           mkdir -p "$GITHUB_WORKSPACE/finish"
           cp -f IV0000-YAHI00003_00-GTXMODINSTAL0001.pkg \

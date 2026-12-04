@@ -115,11 +115,11 @@ static void proCard(int x,int y,int w,int h,bool sel,const char*label,const char
     smart(gScene,sub,x+w-120,y+(h/2)+40,MUTED);
 }
 static void completedEntryCard(int x,int y,int w,int h,bool selected){
-    const Color black={0,0,0},red=selected?Color{230,35,45}:Color{247,150,156},edge=selected?GOLD:Color{225,225,225};
-    box(x,y,w,h,selected?Color{255,255,255}:Color{221,221,221},edge);box(x,y,7,h,red,red);box(x,y,w,3,red,red);if(selected)frame(x-4,y-4,w+8,h+8,GOLD);
-    box(x+w-90,y+(h/2)-28,56,56,red,red);smart(gScene,"4",x+w-52,y+(h/2)+12,WHITE);
-    smart(gScene,"مودات المكتملة",x+w-120,y+(h/2)-6,black);
-    smart(gScene,"تثبيت من الملفات المحفوظة أو إلغاء التثبيت أو الحذف النهائي",x+w-120,y+(h/2)+40,black);
+    const Color blue={8,123,208},red={230,35,45},edge=selected?GOLD:Color{27,76,145};
+    box(x,y,w,h,selected?Color{16,48,92}:Color{10,25,47},edge);box(x,y,6,h,selected?GOLD:blue,selected?GOLD:blue);box(x,y,w,3,selected?GOLD:Color{20,50,90},selected?GOLD:Color{20,50,90});if(selected)frame(x-4,y-4,w+8,h+8,GOLD);
+    box(x+w-90,y+(h/2)-28,56,56,red,selected?GOLD:Color{27,76,145});smart(gScene,"4",x+w-52,y+(h/2)+12,WHITE);
+    smart(gScene,"مودات المكتملة",x+w-120,y+(h/2)-6,WHITE);
+    smart(gScene,"تثبيت من الملفات المحفوظة أو إلغاء التثبيت أو الحذف النهائي",x+w-120,y+(h/2)+40,WHITE);
 }
 static void completedMenuCard(int x,int y,int w,int h,bool selected,const char*label,const char*sub,int index){
     const Color red=selected?Color{218,30,42}:Color{170,72,78},darkRed=selected?Color{145,14,25}:Color{125,55,60};box(x,y,w,h,red,selected?GOLD:Color{188,102,108});box(x,y,7,h,darkRed,darkRed);box(x,y,w,3,selected?GOLD:darkRed,selected?GOLD:darkRed);if(selected)frame(x-4,y-4,w+8,h+8,GOLD);
