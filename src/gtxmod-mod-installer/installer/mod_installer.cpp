@@ -197,7 +197,7 @@ bool installZip(const std::string &zipPath,const std::string &modId,StatusCallba
 bool listInstalled(std::vector<InstalledMod>&out,std::string*){
     out.clear();FILE*f=fopen(registryPath().c_str(),"rb");char line[2048];InstalledMod cur;bool open=false;
     if(f){
-    while(fgets(line,sizeof(line),f)){size_t n=strlen(line);while(n&&(line[n-1]=='\n'||line[n-1]=='\r'))line[--n]=0;std::string s(line);if(s.compare(0,4,"MOD\t")==0){if(open)out.push_back(cur);cur=InstalledMod();cur.id=s.substr(4);open=true;}else if(open&&s.compare(0,5,"NAME\t")==0)cur.name=s.substr(5);else if(open&&s.compare(0,6,"IMAGE\t")==0)cur.image=s.substr(6);else if(open&&s.compare(0,5,"PATH\t")==0)cur.paths.push_back(s.substr(5));else if(open&&s.compare(0,7,"BACKUP\t")==0){size_t tab=s.find('\t',7);if(tab!=std::string::npos){Backup b;b.destination=s.substr(7,tab-7);b.backupPath=s.substr(tab+1);cur.backups.push_back(b);}}else if(open&&s.compare(0,4,"XML\t")==0)cur.xmlLines.push_back(s.substr(4));else if(open&&s=="END"){out.push_back(cur);cur=InstalledMod();open=false;}}
+    while(fgets(line,sizeof(line),f)){size_t n=strlen(line);while(n&&(line[n-1]=='\n'||line[n-1]=='\r'))line[--n]=0;std::string s(line);if(s.compare(0,4,"MOD\t")==0){if(open)out.push_back(cur);cur=InstalledMod();cur.id=s.substr(4);open=true;}else if(open&&s.compare(0,5,"NAME\t")==0)cur.name=s.substr(5);else if(open&&s.compare(0,6,"IMAGE\t")==0)cur.image=s.substr(6);else if(open&&s=="OFFLINE\t1")cur.installedFromSaved=true;else if(open&&s.compare(0,5,"PATH\t")==0)cur.paths.push_back(s.substr(5));else if(open&&s.compare(0,7,"BACKUP\t")==0){size_t tab=s.find('\t',7);if(tab!=std::string::npos){Backup b;b.destination=s.substr(7,tab-7);b.backupPath=s.substr(tab+1);cur.backups.push_back(b);}}else if(open&&s.compare(0,4,"XML\t")==0)cur.xmlLines.push_back(s.substr(4));else if(open&&s=="END"){out.push_back(cur);cur=InstalledMod();open=false;}}
     if(open)out.push_back(cur);fclose(f);}
     std::string xml;const std::string xmlPath=std::string(GTX_ORBX_ROOT)+"/gta/dlclist.xml";const std::string prefix="<Item>/data/orbx/gta/rpf/dlc_addon/";
     if(readFile(xmlPath,xml,16*1024*1024)){
@@ -205,15 +205,15 @@ bool listInstalled(std::vector<InstalledMod>&out,std::string*){
     }
     std::vector<InstalledMod> newest;std::vector<std::string> seenPaths;for(size_t ri=out.size();ri>0;--ri){const InstalledMod&m=out[ri-1];bool duplicate=false;for(const std::string&p:m.paths)for(const std::string&s:seenPaths)if(p==s)duplicate=true;if(!duplicate){newest.push_back(m);for(const std::string&p:m.paths)seenPaths.push_back(p);}}std::reverse(newest.begin(),newest.end());out.swap(newest);return true;
 }
-bool setInstalledPostMetadata(const std::string&id,const std::string&name,const std::string&image,std::string*error){
+bool setInstalledPostMetadata(const std::string&id,const std::string&name,const std::string&image,std::string*error,bool installedFromSaved){
     if(id.empty()||id.find_first_of("\t\r\n")!=std::string::npos){if(error)*error="معرّف المنشور غير صالح لحفظ بياناته";return false;}
     std::string raw;if(!readFile(registryPath(),raw,16*1024*1024)){if(error)*error="تعذر قراءة سجل المودات المثبتة";return false;}
     std::string out;out.reserve(raw.size()+name.size()+image.size()+64);size_t p=0;bool target=false,updated=false;
     while(p<=raw.size()){
         size_t e=raw.find('\n',p);std::string line=raw.substr(p,e==std::string::npos?raw.size()-p:e-p);
         if(line.compare(0,4,"MOD\t")==0)target=line.substr(4)==id;
-        if(target&&(line.compare(0,5,"NAME\t")==0||line.compare(0,6,"IMAGE\t")==0)){}
-        else if(target&&line=="END"){out+="NAME\t"+cleanField(name)+"\n";out+="IMAGE\t"+cleanField(image)+"\n";out+=line;updated=true;}
+        if(target&&(line.compare(0,5,"NAME\t")==0||line.compare(0,6,"IMAGE\t")==0||line.compare(0,8,"OFFLINE\t")==0)){}
+        else if(target&&line=="END"){out+="NAME\t"+cleanField(name)+"\n";out+="IMAGE\t"+cleanField(image)+"\n";out+=std::string("OFFLINE\t")+(installedFromSaved?"1\n":"0\n");out+=line;updated=true;}
         else out+=line;
         if(e==std::string::npos)break;out+='\n';p=e+1;
     }

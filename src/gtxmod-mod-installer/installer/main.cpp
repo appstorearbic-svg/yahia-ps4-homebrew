@@ -59,9 +59,9 @@ static void smart(Scene2D*s,const std::string&str,int right,int base,Color c){if
 static void text(Scene2D*s,FT_Face f,const char*t,int x,int y,Color c){s->DrawText((char*)t,f,x,y,BG,c);}
 static Scene2D *gScene=nullptr;static PNG *gLeft=nullptr,*gRight=nullptr,*gHero=nullptr;static PreviewImage *gWallpaper=nullptr,*gPreview=nullptr,*gDetailsPreview=nullptr,*gDeletePreview=nullptr;static int gFrame=0;static int media=0,focus=0,detailsImage=0;static std::string previewPath;
 static const int searchCols=9;
-struct CompletedMod { std::string id,name,image,fileName,path; };
+struct CompletedMod { std::string id,name,image,fileName,path; std::vector<gtxcatalog::CallName> callNames; };
 static std::vector<gtxcatalog::Mod> mods;static std::vector<size_t> shown;static std::vector<gtxinstall::InstalledMod> installed;static std::vector<PreviewImage*> previewCache;static std::string appMessage,listError,searchQuery,savedSearchQuery;static int screen=0,category=0,sel=0,searchCursor=0,installedSel=0,orbxChoice=0,savedCategory=0,savedSel=0,savedFocus=1;static bool searchArabic=true,searchUpper=true,codeMode=false,httpReady=false,offline=false;static uint64_t progNow=0,progTotal=0,progStartedMs=0,progSpeedBps=0,progEtaSec=0;static std::string progTitle="";static std::vector<gtxinstall::Result> installResults;static std::string installError;
-static std::vector<CompletedMod> completedMods;static int completedMenuSel=0,completedSel=0,completedAction=0,installedAction=0,installedListReturnScreen=6,saveChoice=0,deleteCompletedChoice=0;static bool resultIsDelete=false;static std::string pendingDownloadPath,pendingDownloadId,pendingDownloadName,pendingDownloadImage,pendingDownloadFileName;
+static std::vector<CompletedMod> completedMods;static int completedMenuSel=0,completedSel=0,completedAction=0,completedDetailChoice=0,callNameSel=0,installedAction=0,installedListReturnScreen=6,saveChoice=0,deleteCompletedChoice=0;static bool resultIsDelete=false;static std::string pendingDownloadPath,pendingDownloadId,pendingDownloadName,pendingDownloadImage,pendingDownloadFileName;static std::vector<gtxcatalog::CallName> pendingDownloadCallNames;
 static FILE *bootLog=nullptr;static int gPad=-1;static bool downloadCancelled=false;static int cancelChoice=0;static bool gPresentedThisLoop=false;static int resultReturnScreen=6;
 static void trace(const char *stage){if(!bootLog){mkdir("/data/GTXMOD",0777);bootLog=fopen("/data/GTXMOD/boot.log","w");}if(bootLog){fprintf(bootLog,"%s\n",stage);fflush(bootLog);}}
 static std::string crop(const std::string&s,size_t max){if(s.size()<=max)return s;size_t n=max;while(n>0&&(((unsigned char)s[n]&0xc0)==0x80))--n;return s.substr(0,n)+"…";}
@@ -113,6 +113,18 @@ static void proCard(int x,int y,int w,int h,bool sel,const char*label,const char
     smart(gScene,n,x+w-40,y+(h/2)+12,sel?Color{4,8,18}:WHITE);
     smart(gScene,label,x+w-120,y+(h/2)-6,sel?accent:WHITE);
     smart(gScene,sub,x+w-120,y+(h/2)+40,MUTED);
+}
+static void completedEntryCard(int x,int y,int w,int h,bool selected){
+    const Color black={0,0,0},red={230,35,45},edge=selected?GOLD:Color{255,255,255};
+    box(x,y,w,h,{255,255,255},edge);box(x,y,7,h,red,red);box(x,y,w,3,red,red);if(selected)frame(x-4,y-4,w+8,h+8,GOLD);
+    box(x+w-90,y+(h/2)-28,56,56,red,red);smart(gScene,"4",x+w-52,y+(h/2)+12,WHITE);
+    smart(gScene,"مودات المكتملة",x+w-120,y+(h/2)-6,black);
+    smart(gScene,"تثبيت من الملفات المحفوظة أو إلغاء التثبيت أو الحذف النهائي",x+w-120,y+(h/2)+40,black);
+}
+static void completedMenuCard(int x,int y,int w,int h,bool selected,const char*label,const char*sub,int index){
+    const Color red={218,30,42},darkRed={145,14,25};box(x,y,w,h,red,selected?GOLD:darkRed);box(x,y,7,h,darkRed,darkRed);box(x,y,w,3,selected?GOLD:darkRed,selected?GOLD:darkRed);if(selected)frame(x-4,y-4,w+8,h+8,GOLD);
+    box(x+w-90,y+(h/2)-28,56,56,darkRed,selected?GOLD:Color{255,90,98});char n[8];snprintf(n,sizeof(n),"%d",index+1);smart(gScene,n,x+w-52,y+(h/2)+12,WHITE);
+    smart(gScene,label,x+w-120,y+(h/2)-6,WHITE);smart(gScene,sub,x+w-120,y+(h/2)+40,WHITE);
 }
 static void header(){
     gScene->DrawRectangle(0,0,W,94,DEEP);
@@ -230,14 +242,14 @@ static void drawEntryChoice(){
     proCard(180,225,1560,140,installedSel==0,"تحميل مود","ادخل كود المنشور من الموقع لجلبه وتثبيته فقط",PCYAN,0);
     proCard(180,390,1560,140,installedSel==1,"حذف المود","إزالة مود مثبت وتحديث dlclist.xml",PRED,1);
     proCard(180,555,1560,140,installedSel==2,"تحميل ORBX","تثبيت محرك المودات وتفعيل الإضافة",PGREEN,2);
-    proCard(180,720,1560,140,installedSel==3,"مودات المكتملة","تثبيت من الملفات المحفوظة أو إلغاء التثبيت أو الحذف النهائي",GOLD,3);
+    completedEntryCard(180,720,1560,140,installedSel==3);
     smart(gScene,"فوق/تحت اختيار   X تأكيد",1740,925,MUTED);
 }
 static void drawCompletedMenu(){
     animatedBG();proHeader();smart(gScene,"مودات المكتملة",1740,220,WHITE);
-    proCard(180,285,1560,145,completedMenuSel==0,"المودات","عرض الملفات المحفوظة وتثبيتها بدون إنترنت",PCYAN,0);
-    proCard(180,470,1560,145,completedMenuSel==1,"الغاء تثبيت المود","إزالة المود من اللعبة مع إبقاء الملف المحفوظ",PRED,1);
-    proCard(180,655,1560,145,completedMenuSel==2,"حذف المود كلياً","إزالته من اللعبة وحذف ملفه المحفوظ نهائياً",BAD,2);
+    completedMenuCard(180,285,1560,145,completedMenuSel==0,"المودات","عرض الملفات المحفوظة وتثبيتها بدون إنترنت",0);
+    completedMenuCard(180,470,1560,145,completedMenuSel==1,"الغاء تثبيت المود","إزالة المود من اللعبة مع إبقاء الملف المحفوظ",1);
+    completedMenuCard(180,655,1560,145,completedMenuSel==2,"حذف المود كلياً","إزالته من اللعبة وحذف ملفه المحفوظ نهائياً",2);
     smart(gScene,"فوق/تحت اختيار   X تأكيد   O رجوع",1740,890,MUTED);
 }
 static void drawOrbxConfirm(){
@@ -257,7 +269,7 @@ static void drawSiteName(){
 }
 static void drawInstalledList(){
     animatedBG();proHeader();smart(gScene,installedAction==1?"المودات المثبتة لإلغاء تثبيتها":"المودات المثبتة",1700,210,WHITE);
-    if(installed.empty()){smart(gScene,"لا توجد مودات مثبتة",1700,460,MUTED);smart(gScene,"O رجوع",1700,850,WHITE);return;}
+    if(installed.empty()){smart(gScene,installedAction==1?"لا توجد مودات محفوظة مثبتة بدون إنترنت":"لا توجد مودات مثبتة",1700,460,MUTED);smart(gScene,"O رجوع",1700,850,WHITE);return;}
     size_t start=installedSel>5?(size_t)installedSel-5:0;
     for(size_t row=0;row<6&&start+row<installed.size();++row){size_t index=start+row;int y=265+(int)row*92;bool a=(int)index==installedSel;box(180,y,1500,68,a?Color{12,42,74}:PANEL,a?GOLD:Color{27,76,145});smart(gScene,crop(installedName(installed[index]),56),1600,y+44,a?GOLD:WHITE);}
     char position[64];snprintf(position,sizeof(position),"%d / %d",installedSel+1,(int)installed.size());smart(gScene,position,260,850,BLUE);
@@ -290,10 +302,37 @@ static void drawCompletedDetails(){
     if(completedSel<0||completedSel>=(int)completedMods.size()){smart(gScene,"لا يوجد مود محفوظ محدد",1660,300,BAD);smart(gScene,"O رجوع",1660,835,WHITE);return;}
     const CompletedMod&m=completedMods[(size_t)completedSel];smart(gScene,completedAction==1?"حذف المود المحفوظ نهائياً":"المود المحفوظ بدون إنترنت",1660,245,WHITE);
     smart(gScene,crop(m.name.empty()?m.id:m.name,60),1660,370,GOLD);smart(gScene,m.fileName,1660,445,MUTED);
-    smart(gScene,completedAction==1?"سيُحذف من اللعبة إذا كان مثبتاً، ثم من مجلد GTXMOD":"سيعاد فحص الملفات وتثبيتها من النسخة المحفوظة",1660,535,WHITE);
-    box(650,650,700,86,completedAction==1?BAD:GREEN,completedAction==1?RED:PCYAN);
-    smart(gScene,completedAction==1?"حذف المود كلياً":"تثبيت من الملف المحفوظ",1290,704,WHITE);
-    smart(gScene,completedAction==1?"X متابعة إلى التأكيد   O رجوع":"X تثبيت بدون إنترنت   O رجوع",1660,835,WHITE);
+    if(completedAction==1){
+        smart(gScene,"سيُحذف من اللعبة إذا كان مثبتاً، ثم من مجلد GTXMOD",1660,535,WHITE);
+        box(650,650,700,86,BAD,RED);smart(gScene,"حذف المود كلياً",1290,704,WHITE);
+        smart(gScene,"X متابعة إلى التأكيد   O رجوع",1660,835,WHITE);
+    }else{
+        smart(gScene,"اختر تثبيت الملف المحفوظ أو عرض أسماء الاستدعاء",1660,535,WHITE);
+        const Color red={218,30,42},dark={55,18,27},edge0=completedDetailChoice==0?GOLD:Color{170,45,55},edge1=completedDetailChoice==1?GOLD:Color{170,45,55};
+        box(260,625,670,115,completedDetailChoice==0?red:dark,edge0);if(completedDetailChoice==0)frame(256,621,678,123,GOLD);
+        smart(gScene,"تثبيت المود",850,695,WHITE);
+        box(990,625,670,115,m.callNames.empty()?Color{45,45,50}:(completedDetailChoice==1?red:dark),m.callNames.empty()?Color{80,80,85}:edge1);if(completedDetailChoice==1&&!m.callNames.empty())frame(986,621,678,123,GOLD);
+        smart(gScene,"اسم استدعاء",1580,695,m.callNames.empty()?MUTED:WHITE);
+        if(m.callNames.empty())smart(gScene,"ماكو أسماء استدعاء محفوظة لهذا المنشور",1660,795,MUTED);
+        else{char count[48];snprintf(count,sizeof(count),"%d اسم استدعاء",(int)m.callNames.size());smart(gScene,count,1660,795,GOLD);}
+        smart(gScene,"يمين/يسار اختيار   X تأكيد   O رجوع",1660,850,WHITE);
+    }
+}
+static void drawCompletedCallNames(){
+    animatedBG();proHeader();box(120,155,1680,770,DEEP,{29,99,208});
+    if(completedSel<0||completedSel>=(int)completedMods.size()){smart(gScene,"لا يوجد مود محفوظ محدد",1660,300,BAD);smart(gScene,"O رجوع",1660,860,WHITE);return;}
+    const CompletedMod&m=completedMods[(size_t)completedSel];smart(gScene,"أسماء الاستدعاء",1660,205,WHITE);smart(gScene,crop(m.name.empty()?m.id:m.name,48),1660,255,GOLD);
+    if(m.callNames.empty()){smart(gScene,"هذا المنشور لا يحتوي على أسماء استدعاء محفوظة",1660,510,MUTED);smart(gScene,"O رجوع",1660,860,WHITE);return;}
+    smart(gScene,"اسم الاستدعاء",1580,315,PCYAN);smart(gScene,"التكملة",820,315,PCYAN);
+    size_t start=callNameSel>6?(size_t)callNameSel-6:0;
+    for(size_t row=0;row<7&&start+row<m.callNames.size();++row){size_t index=start+row;int y=340+(int)row*72;bool active=(int)index==callNameSel;
+        box(210,y,1500,58,active?Color{82,18,28}:PANEL,active?GOLD:Color{48,86,137});
+        char number[16];snprintf(number,sizeof(number),"%d",(int)index+1);box(1618,y+7,64,44,active?PRED:Color{145,22,32},active?GOLD:Color{190,42,52});smart(gScene,number,1664,y+37,WHITE);
+        smart(gScene,crop(m.callNames[index].name,42),1530,y+38,WHITE);
+        smart(gScene,m.callNames[index].completion.empty()?"—":crop(m.callNames[index].completion,42),800,y+38,WHITE);
+    }
+    char position[64];snprintf(position,sizeof(position),"%d / %d",callNameSel+1,(int)m.callNames.size());smart(gScene,position,280,895,BLUE);
+    smart(gScene,"فوق/تحت للتنقل بين كل الأسماء   O رجوع",1650,895,WHITE);
 }
 static void drawSaveCompletedPrompt(){
     animatedBG();proHeader();box(220,210,1480,600,DEEP,{29,99,208});frame(220,210,1480,600,PCYAN);
@@ -378,7 +417,7 @@ static void drawConnecting(){
     box(cx-160,cy+120,(int)((gFrame%60)*5.33f),8,PCYAN,PCYAN);
     smart(gScene,"يرجى انتظار تحميل الموقع",cx+320,cy+200,WHITE);
 }
-static void present(){if(screen==0)drawList();else if(screen==1)drawDetails();else if(screen==2){if(progTotal==0&&progNow==0&&progTitle.empty())drawConnecting();else drawStatus(progTitle.c_str(),"يرجى الانتظار، لا تغلق التطبيق",progTotal>0);}else if(screen==4)drawOffline();else if(screen==5)drawSearch();else if(screen==6)drawEntryChoice();else if(screen==7)drawInstalledList();else if(screen==8)drawDeleteDetails();else if(screen==9)drawOrbxConfirm();else if(screen==10)drawSiteName();else if(screen==11)drawSaveCompletedPrompt();else if(screen==12)drawCompletedMenu();else if(screen==13)drawCompletedList();else if(screen==14)drawCompletedDetails();else if(screen==15)drawDeleteCompletedConfirm();else drawResult();gScene->SubmitFlip(gFrame);gScene->FrameWait(gFrame);gScene->FrameBufferSwap();++gFrame;gPresentedThisLoop=true;}
+static void present(){if(screen==0)drawList();else if(screen==1)drawDetails();else if(screen==2){if(progTotal==0&&progNow==0&&progTitle.empty())drawConnecting();else drawStatus(progTitle.c_str(),"يرجى الانتظار، لا تغلق التطبيق",progTotal>0);}else if(screen==4)drawOffline();else if(screen==5)drawSearch();else if(screen==6)drawEntryChoice();else if(screen==7)drawInstalledList();else if(screen==8)drawDeleteDetails();else if(screen==9)drawOrbxConfirm();else if(screen==10)drawSiteName();else if(screen==11)drawSaveCompletedPrompt();else if(screen==12)drawCompletedMenu();else if(screen==13)drawCompletedList();else if(screen==14)drawCompletedDetails();else if(screen==15)drawDeleteCompletedConfirm();else if(screen==16)drawCompletedCallNames();else drawResult();gScene->SubmitFlip(gFrame);gScene->FrameWait(gFrame);gScene->FrameBufferSwap();++gFrame;gPresentedThisLoop=true;}
 static void rebuildShown(){
     shown.clear();
     for(size_t i=0;i<mods.size();++i){
@@ -464,15 +503,21 @@ static void refresh(){
     if(offline){screen=4;appMessage.clear();present();return;}
     media=0;screen=6;appMessage.clear();present();
 }
+static void loadCompletedMods();
 static void openInstalledList(bool recoverMetadata=true,int returnScreen=6){
     gtxinstall::listInstalled(installed,nullptr);installedSel=0;installedListReturnScreen=returnScreen;
     std::vector<std::string> ids;for(const auto&m:installed)if(m.name.empty()||m.name==m.id||m.image.empty())ids.push_back(m.id);
     if(recoverMetadata&&httpReady&&!ids.empty()){
         screen=2;progTitle="استعادة أسماء وصور المنشورات";progNow=progTotal=0;appMessage.clear();present();
         std::vector<gtxcatalog::Mod> recovered;gtxcatalog::fetchModsByIds(ids,recovered,nullptr);
-        for(gtxinstall::InstalledMod&m:installed)for(const gtxcatalog::Mod&r:recovered)if(m.id==r.id){bool changed=false;if((m.name.empty()||m.name==m.id)&&!r.name.empty()){m.name=r.name;changed=true;}if(m.image.empty()&&!r.image.empty()){m.image=r.image;changed=true;}if(changed)gtxinstall::setInstalledPostMetadata(m.id,m.name,m.image,nullptr);break;}
+        for(gtxinstall::InstalledMod&m:installed)for(const gtxcatalog::Mod&r:recovered)if(m.id==r.id){bool changed=false;if((m.name.empty()||m.name==m.id)&&!r.name.empty()){m.name=r.name;changed=true;}if(m.image.empty()&&!r.image.empty()){m.image=r.image;changed=true;}if(changed)gtxinstall::setInstalledPostMetadata(m.id,m.name,m.image,nullptr,m.installedFromSaved);break;}
     }
     screen=7;progTitle.clear();appMessage.clear();present();
+}
+static void openCompletedInstalledList(){
+    loadCompletedMods();gtxinstall::listInstalled(installed,nullptr);std::vector<gtxinstall::InstalledMod> offlineSaved;
+    for(const auto&m:installed){if(!m.installedFromSaved)continue;for(const auto&saved:completedMods)if(saved.id==m.id){offlineSaved.push_back(m);break;}}
+    installed.swap(offlineSaved);installedSel=0;installedAction=1;installedListReturnScreen=12;screen=7;appMessage.clear();present();
 }
 static std::string downloadedFileName(const std::string&url,const std::string&id){
     std::string clean=url.substr(0,url.find_first_of("?#")),raw;size_t marker=clean.find("/file/");
@@ -501,7 +546,9 @@ static bool ensureCompletedDirectory(){ensureDir("/data/GTXMOD");ensureDir("/dat
 static void loadCompletedMods();
 static bool writeCompletedMetadata(const CompletedMod&m){
     const std::string path=completedMetadataPath(m.id),temp=path+".tmp";FILE*f=fopen(temp.c_str(),"wb");if(!f)return false;
-    bool ok=fprintf(f,"ID\t%s\nNAME\t%s\nIMAGE\t%s\nFILE\t%s\nEND\n",cleanCompletedField(m.id).c_str(),cleanCompletedField(m.name).c_str(),cleanCompletedField(m.image).c_str(),cleanCompletedField(m.fileName).c_str())>0;
+    bool ok=fprintf(f,"ID\t%s\nNAME\t%s\nIMAGE\t%s\nFILE\t%s\n",cleanCompletedField(m.id).c_str(),cleanCompletedField(m.name).c_str(),cleanCompletedField(m.image).c_str(),cleanCompletedField(m.fileName).c_str())>0;
+    for(const auto&call:m.callNames)if(ok&&!call.name.empty())ok=fprintf(f,"CALL\t%s\t%s\n",cleanCompletedField(call.name).c_str(),cleanCompletedField(call.completion).c_str())>0;
+    if(ok)ok=fprintf(f,"END\n")>0;
     if(ok&&fflush(f)!=0)ok=false;if(ok&&fsync(fileno(f))<0)ok=false;if(fclose(f)!=0)ok=false;if(ok&&rename(temp.c_str(),path.c_str())<0)ok=false;if(!ok)unlink(temp.c_str());return ok;
 }
 static bool copyCompletedFile(const std::string&source,const std::string&destination){
@@ -509,20 +556,20 @@ static bool copyCompletedFile(const std::string&source,const std::string&destina
     char buffer[64*1024];bool ok=true;for(;;){size_t n=fread(buffer,1,sizeof(buffer),in);if(n&&fwrite(buffer,1,n,out)!=n){ok=false;break;}if(n<sizeof(buffer)){if(ferror(in))ok=false;break;}}
     if(ok&&fflush(out)!=0)ok=false;if(ok&&fsync(fileno(out))<0)ok=false;if(fclose(in)!=0)ok=false;if(fclose(out)!=0)ok=false;if(ok&&rename(temp.c_str(),destination.c_str())<0)ok=false;if(!ok)unlink(temp.c_str());return ok;
 }
-static bool saveCompletedDownload(const std::string&source,const std::string&id,const std::string&name,const std::string&image,const std::string&fileName,std::string*error){
+static bool saveCompletedDownload(const std::string&source,const std::string&id,const std::string&name,const std::string&image,const std::string&fileName,const std::vector<gtxcatalog::CallName>&callNames,std::string*error){
     if(!safeCompletedToken(id)||!safeCompletedToken(fileName)){if(error)*error="اسم ملف المود أو معرّفه غير صالح للحفظ";return false;}
     if(!ensureCompletedDirectory()){if(error)*error="تعذر إنشاء مجلد المودات المكتملة";return false;}
     loadCompletedMods();std::string previous;for(const CompletedMod&m:completedMods)if(m.id==id){previous=m.path;break;}
     const std::string storedName=id+"_"+std::to_string((unsigned long long)nowMs())+"_"+fileName,target=std::string(completedDirectory())+"/"+storedName;
     if(!copyCompletedFile(source,target)){if(error)*error="تعذر نسخ ملف المود إلى مجلد المودات المكتملة";return false;}
-    CompletedMod m;m.id=id;m.name=name;m.image=image;m.fileName=storedName;m.path=target;
+    CompletedMod m;m.id=id;m.name=name;m.image=image;m.fileName=storedName;m.path=target;m.callNames=callNames;
     if(!writeCompletedMetadata(m)){unlink(target.c_str());if(error)*error="تم تنزيل المود لكن تعذر حفظ بيانات الملف";return false;}
     if(!previous.empty()&&previous!=target)unlink(previous.c_str());unlink(source.c_str());loadCompletedMods();return true;
 }
 static void loadCompletedMods(){
     completedMods.clear();if(!ensureCompletedDirectory())return;DIR*d=opendir(completedDirectory());if(!d)return;dirent*entry;
     while((entry=readdir(d))){std::string metaName=entry->d_name;if(metaName.size()<=5||metaName.substr(metaName.size()-5)!=".meta")continue;std::string metaPath=std::string(completedDirectory())+"/"+metaName;FILE*f=fopen(metaPath.c_str(),"rb");if(!f)continue;
-        CompletedMod m;char line[2048];while(fgets(line,sizeof(line),f)){size_t n=strlen(line);while(n&&(line[n-1]=='\n'||line[n-1]=='\r'))line[--n]=0;std::string s(line);if(s.compare(0,3,"ID\t")==0)m.id=s.substr(3);else if(s.compare(0,5,"NAME\t")==0)m.name=s.substr(5);else if(s.compare(0,6,"IMAGE\t")==0)m.image=s.substr(6);else if(s.compare(0,5,"FILE\t")==0)m.fileName=s.substr(5);}fclose(f);
+        CompletedMod m;char line[2048];while(fgets(line,sizeof(line),f)){size_t n=strlen(line);while(n&&(line[n-1]=='\n'||line[n-1]=='\r'))line[--n]=0;std::string s(line);if(s.compare(0,3,"ID\t")==0)m.id=s.substr(3);else if(s.compare(0,5,"NAME\t")==0)m.name=s.substr(5);else if(s.compare(0,6,"IMAGE\t")==0)m.image=s.substr(6);else if(s.compare(0,5,"FILE\t")==0)m.fileName=s.substr(5);else if(s.compare(0,5,"CALL\t")==0){size_t tab=s.find('\t',5);gtxcatalog::CallName call;call.name=s.substr(5,tab==std::string::npos?std::string::npos:tab-5);if(tab!=std::string::npos)call.completion=s.substr(tab+1);if(!call.name.empty())m.callNames.push_back(call);}}fclose(f);
         if(!safeCompletedToken(m.id)||!safeCompletedToken(m.fileName)||metaName!=m.id+".meta")continue;m.path=std::string(completedDirectory())+"/"+m.fileName;struct stat st;if(stat(m.path.c_str(),&st)!=0||!S_ISREG(st.st_mode))continue;completedMods.push_back(m);
     }
     closedir(d);std::sort(completedMods.begin(),completedMods.end(),[](const CompletedMod&a,const CompletedMod&b){return a.id<b.id;});if(completedSel>=(int)completedMods.size())completedSel=completedMods.empty()?0:(int)completedMods.size()-1;
@@ -543,7 +590,7 @@ static void beginInstall(){
     bool installedOk=archiveFileOnDisk(localFile,fileName)?gtxinstall::installZip(localFile,m.id,installStatus,nullptr,installResults,&err):gtxinstall::installDirectFile(localFile,fileName,m.id,installStatus,nullptr,installResults,&err);
     if(!installedOk){unlink(localFile.c_str());rmdir("/data/GTXMOD/downloads");installError=err;gtxinstall::listInstalled(installed,nullptr);resultReturnScreen=6;resultIsDelete=false;screen=3;appMessage.clear();present();return;}
     std::string metadataError;bool metadataSaved=gtxinstall::setInstalledPostMetadata(m.id,m.name,m.image,&metadataError);installResults.push_back({metadataSaved?"حفظ اسم وصورة المنشور":"تعذر حفظ بيانات المنشور",metadataSaved});if(!metadataSaved)installError="تم تثبيت المود، لكن لم يتم حفظ اسمه أو صورته: "+metadataError;
-    pendingDownloadPath=localFile;pendingDownloadId=m.id;pendingDownloadName=m.name;pendingDownloadImage=m.image;pendingDownloadFileName=fileName;saveChoice=0;loadCompletedMods();resultReturnScreen=6;resultIsDelete=false;screen=11;appMessage.clear();present();
+    pendingDownloadPath=localFile;pendingDownloadId=m.id;pendingDownloadName=m.name;pendingDownloadImage=m.image;pendingDownloadFileName=fileName;pendingDownloadCallNames=m.callNames;saveChoice=0;loadCompletedMods();resultReturnScreen=6;resultIsDelete=false;screen=11;appMessage.clear();present();
 }
 static void beginInstallCompleted(){
     loadCompletedMods();if(completedSel<0||completedSel>=(int)completedMods.size()){screen=13;present();return;}
@@ -552,7 +599,7 @@ static void beginInstallCompleted(){
     std::string err;if(!gtxinstall::orbxReady(&err)){installError=err;installResults.push_back({"فحص ORBX",false});resultReturnScreen=13;resultIsDelete=false;screen=3;appMessage.clear();present();return;}
     gtxinstall::listInstalled(installed,nullptr);for(size_t i=0;i<installed.size();++i)if(installed[i].id==selected.id){std::vector<gtxinstall::Result> oldResults;if(!gtxinstall::removeInstalled(installed[i],oldResults,&err)){installResults=oldResults;installError=err;resultReturnScreen=13;resultIsDelete=false;screen=3;appMessage.clear();present();return;}installResults.push_back({"إزالة النسخة السابقة لإعادة التثبيت",true});break;}
     const bool installedOk=archiveFileOnDisk(selected.path,selected.fileName)?gtxinstall::installZip(selected.path,selected.id,installStatus,nullptr,installResults,&err):gtxinstall::installDirectFile(selected.path,selected.fileName,selected.id,installStatus,nullptr,installResults,&err);
-    if(!installedOk)installError=err;else{std::string metadataError;bool saved=gtxinstall::setInstalledPostMetadata(selected.id,selected.name,selected.image,&metadataError);installResults.push_back({saved?"حفظ اسم وصورة المنشور":"تعذر حفظ بيانات المنشور",saved});if(!saved)installError="تم التثبيت لكن تعذر حفظ بيانات المنشور: "+metadataError;}
+    if(!installedOk)installError=err;else{std::string metadataError;bool saved=gtxinstall::setInstalledPostMetadata(selected.id,selected.name,selected.image,&metadataError,true);installResults.push_back({saved?"حفظ اسم وصورة المنشور":"تعذر حفظ بيانات المنشور",saved});if(!saved)installError="تم التثبيت لكن تعذر حفظ بيانات المنشور: "+metadataError;}
     gtxinstall::listInstalled(installed,nullptr);resultReturnScreen=13;resultIsDelete=false;screen=3;appMessage.clear();present();
 }
 static void deleteCompletedSelection(){
@@ -605,33 +652,39 @@ int main(){
             if(pressed&ORBIS_PAD_BUTTON_LEFT||pressed&ORBIS_PAD_BUTTON_RIGHT||pressed&ORBIS_PAD_BUTTON_UP||pressed&ORBIS_PAD_BUTTON_DOWN){saveChoice=1-saveChoice;present();}
             else if(pressed&ORBIS_PAD_BUTTON_CIRCLE||(pressed&ORBIS_PAD_BUTTON_CROSS&&saveChoice==0)){
                 if(!pendingDownloadPath.empty())unlink(pendingDownloadPath.c_str());installResults.push_back({"اختيار المستخدم: عدم حفظ الملف",true});
-                rmdir("/data/GTXMOD/downloads");gtxinstall::listInstalled(installed,nullptr);pendingDownloadPath.clear();resultReturnScreen=6;resultIsDelete=false;screen=3;present();
+                rmdir("/data/GTXMOD/downloads");gtxinstall::listInstalled(installed,nullptr);pendingDownloadPath.clear();pendingDownloadCallNames.clear();resultReturnScreen=6;resultIsDelete=false;screen=3;present();
             }else if(pressed&ORBIS_PAD_BUTTON_CROSS&&saveChoice==1){
-                std::string saveError;bool saved=saveCompletedDownload(pendingDownloadPath,pendingDownloadId,pendingDownloadName,pendingDownloadImage,pendingDownloadFileName,&saveError);
+                std::string saveError;bool saved=saveCompletedDownload(pendingDownloadPath,pendingDownloadId,pendingDownloadName,pendingDownloadImage,pendingDownloadFileName,pendingDownloadCallNames,&saveError);
                 installResults.push_back({saved?"حفظ الملف داخل المودات المكتملة":"تعذر حفظ نسخة الملف",saved});if(!saved&&installError.empty())installError=saveError;
-                rmdir("/data/GTXMOD/downloads");gtxinstall::listInstalled(installed,nullptr);pendingDownloadPath.clear();resultReturnScreen=6;resultIsDelete=false;screen=3;present();
+                rmdir("/data/GTXMOD/downloads");gtxinstall::listInstalled(installed,nullptr);pendingDownloadPath.clear();pendingDownloadCallNames.clear();resultReturnScreen=6;resultIsDelete=false;screen=3;present();
             }
         }
         else if(screen==12){
             if(pressed&ORBIS_PAD_BUTTON_UP){completedMenuSel=(completedMenuSel+2)%3;present();}
             else if(pressed&ORBIS_PAD_BUTTON_DOWN){completedMenuSel=(completedMenuSel+1)%3;present();}
             else if(pressed&ORBIS_PAD_BUTTON_CIRCLE){screen=6;present();}
-            else if(pressed&ORBIS_PAD_BUTTON_CROSS){if(completedMenuSel==0){completedAction=0;completedSel=0;loadCompletedMods();screen=13;present();}else if(completedMenuSel==1){installedAction=1;openInstalledList(false,12);}else{completedAction=1;completedSel=0;loadCompletedMods();screen=13;present();}}
+            else if(pressed&ORBIS_PAD_BUTTON_CROSS){if(completedMenuSel==0){completedAction=0;completedSel=0;completedDetailChoice=0;loadCompletedMods();screen=13;present();}else if(completedMenuSel==1){openCompletedInstalledList();}else{completedAction=1;completedSel=0;loadCompletedMods();screen=13;present();}}
         }
         else if(screen==13){
             if(pressed&ORBIS_PAD_BUTTON_UP){if(!completedMods.empty())completedSel=completedSel==0?(int)completedMods.size()-1:completedSel-1;present();}
             else if(pressed&ORBIS_PAD_BUTTON_DOWN){if(!completedMods.empty())completedSel=(completedSel+1)%(int)completedMods.size();present();}
-            else if(pressed&ORBIS_PAD_BUTTON_CROSS){if(!completedMods.empty()){screen=14;present();}}
+            else if(pressed&ORBIS_PAD_BUTTON_CROSS){if(!completedMods.empty()){completedDetailChoice=0;screen=14;present();}}
             else if(pressed&ORBIS_PAD_BUTTON_CIRCLE){screen=12;present();}
         }
         else if(screen==14){
             if(pressed&ORBIS_PAD_BUTTON_CIRCLE){screen=13;present();}
-            else if(pressed&ORBIS_PAD_BUTTON_CROSS){if(completedAction==0)beginInstallCompleted();else{deleteCompletedChoice=0;screen=15;present();}}
+            else if(completedAction==0&&(pressed&(ORBIS_PAD_BUTTON_LEFT|ORBIS_PAD_BUTTON_RIGHT|ORBIS_PAD_BUTTON_UP|ORBIS_PAD_BUTTON_DOWN))){completedDetailChoice=1-completedDetailChoice;present();}
+            else if(pressed&ORBIS_PAD_BUTTON_CROSS){if(completedAction==0){if(completedDetailChoice==0)beginInstallCompleted();else{callNameSel=0;screen=16;present();}}else{deleteCompletedChoice=0;screen=15;present();}}
         }
         else if(screen==15){
             if(pressed&ORBIS_PAD_BUTTON_LEFT||pressed&ORBIS_PAD_BUTTON_RIGHT||pressed&ORBIS_PAD_BUTTON_UP||pressed&ORBIS_PAD_BUTTON_DOWN){deleteCompletedChoice=1-deleteCompletedChoice;present();}
             else if(pressed&ORBIS_PAD_BUTTON_CIRCLE){screen=14;present();}
             else if(pressed&ORBIS_PAD_BUTTON_CROSS){if(deleteCompletedChoice==1)deleteCompletedSelection();else{screen=14;present();}}
+        }
+        else if(screen==16){
+            if(pressed&ORBIS_PAD_BUTTON_UP){if(completedSel>=0&&completedSel<(int)completedMods.size()&&!completedMods[(size_t)completedSel].callNames.empty()){const int n=(int)completedMods[(size_t)completedSel].callNames.size();callNameSel=callNameSel==0?n-1:callNameSel-1;}present();}
+            else if(pressed&ORBIS_PAD_BUTTON_DOWN){if(completedSel>=0&&completedSel<(int)completedMods.size()&&!completedMods[(size_t)completedSel].callNames.empty()){const int n=(int)completedMods[(size_t)completedSel].callNames.size();callNameSel=(callNameSel+1)%n;}present();}
+            else if(pressed&ORBIS_PAD_BUTTON_CIRCLE){screen=14;present();}
         }
         else if(screen==0){
             if(pressed&ORBIS_PAD_BUTTON_L1){searchQuery.clear();category=(category+(int)gtxcatalog::categoryCount-1)%(int)gtxcatalog::categoryCount;sel=0;focus=1;media=0;rebuildShown();preloadVisiblePreviews();present();}

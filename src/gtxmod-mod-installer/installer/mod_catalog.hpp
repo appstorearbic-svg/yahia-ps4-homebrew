@@ -2,7 +2,8 @@
 #include <string>
 #include <vector>
 namespace gtxcatalog {
-struct Mod { std::string id,name,category,description,image,video,download,size,sortKey,code; std::vector<std::string> images; };
+struct CallName { std::string name,completion; };
+struct Mod { std::string id,name,category,description,image,video,download,size,sortKey,code; std::vector<std::string> images; std::vector<CallName> callNames; };
 extern const char *const categories[];
 extern const size_t categoryCount;
 std::string resolveUrl(const std::string &path);
