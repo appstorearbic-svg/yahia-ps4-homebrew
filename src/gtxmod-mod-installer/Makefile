@@ -1,5 +1,5 @@
 TITLE       := GTXMOD Mod Installer
-VERSION     := 01.00
+VERSION     := 01.04
 TITLE_ID    := YAHI00003
 CONTENT_ID  := IV0000-YAHI00003_00-GTXMODINSTAL0001
 LIBS        := -lc -lkernel -lc++ -lSceVideoOut -lSceAudioOut -lScePad -lSceUserService -lSceSysmodule -lSceFreeType -lSceNet -lSceSsl -lSceHttp -lun7zip

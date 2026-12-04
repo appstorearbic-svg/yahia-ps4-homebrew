@@ -11,7 +11,7 @@
 
 namespace gtxhttp {
 static int netPool = -1, sslContext = -1, httpContext = -1;
-static const char *UA = "GTXMOD-Mod-Installer/1.00 (PS4 Homebrew)";
+static const char *UA = "GTXMOD-Mod-Installer/1.04 (PS4 Homebrew)";
 static bool begins(const std::string &s, const char *p) { return s.compare(0, strlen(p), p) == 0; }
 static bool mediafirePage(const std::string &url) { return begins(url, "https://www.mediafire.com/file/"); }
 static bool mediafireDownload(const std::string &url) { return begins(url, "https://download") && url.find(".mediafire.com/") != std::string::npos; }
