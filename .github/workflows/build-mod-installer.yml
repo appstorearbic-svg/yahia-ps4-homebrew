@@ -7,6 +7,7 @@ on:
       - 'src/gtxmod-mod-installer/**'
       - 'tools/create_gp4_from_tree.py'
       - 'tools/fix_gp4_dirs.py'
+      - 'orbx-parts/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +17,22 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+      - name: Reassemble ORBX archive
+        run: |
+          cat \
+            orbx-parts/orbx-v1.5.part00 \
+            orbx-parts/orbx-v1.5.part01 \
+            orbx-parts/orbx-v1.5.part02 \
+            > src/gtxmod-mod-installer/assets/orbx/orbx.zip
+          python3 - <<'PY'
+          import zipfile
+          path = 'src/gtxmod-mod-installer/assets/orbx/orbx.zip'
+          with zipfile.ZipFile(path) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f'ORBX archive CRC failure: {bad}')
+          print('ORBX archive verified')
+          PY
       - name: Checkout libun7zip
         uses: actions/checkout@v4
         with:
