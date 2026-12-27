@@ -5,6 +5,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <map>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -137,6 +138,54 @@ static std::string lowerAscii(std::string s){for(char&c:s)if(c>='A'&&c<='Z')c=st
 static bool knownPayload(const std::string&name){const std::string lower=lowerAscii(name);static const char*exts[]={".rpf",".meta",".omt",".dat",".xml",".ytd",".ydr",".yft",".ymap",".ybn",".ymt",".awc",".rel",".bik",".img",".gfx"};for(const char*e:exts)if(endsWith(lower,e))return true;return false;}
 static void collectTree(const std::string&root,const std::string&rel,std::vector<std::string>&files){std::string dir=rel.empty()?root:root+"/"+rel;DIR*d=opendir(dir.c_str());if(!d)return;struct dirent*e;while((e=readdir(d))){if(!strcmp(e->d_name,".")||!strcmp(e->d_name,".."))continue;std::string child=rel.empty()?e->d_name:rel+"/"+e->d_name;std::string p=root+"/"+child;struct stat st;if(stat(p.c_str(),&st)!=0)continue;if(S_ISDIR(st.st_mode))collectTree(root,child,files);else if(S_ISREG(st.st_mode))files.push_back(child);}closedir(d);}
 static std::string cleanArchiveRelative(std::string p){for(char&c:p)if(c=='\\')c='/';while(!p.empty()&&p[0]=='/')p.erase(0,1);size_t z=p.find("zip/");if(z==0)p=p.substr(4);if(p.compare(0,5,"orbx/")==0)p=p.substr(5);return p;}
+static bool smartAux(const std::string&lower){static const char*x[]={".txt",".jpg",".jpeg",".png",".gif",".bmp",".ini",".md",".nfo",".html",".htm",".url",".pdf",".json",".cfg",".log",".zip",".rar",".7z",".exe"};for(const char*e:x)if(endsWith(lower,e))return true;return false;}
+static bool smartSpecial(const std::string&lower){static const char*n[]={"dlc.rpf","vehicles.rpf","scaleform_platform_ps4.rpf","font_lib_efigs_ps4.gfx","rockstar_logos.bik","dlclist.xml"};for(const char*v:n)if(lower==v)return true;return false;}
+static bool smartRelocateTree(const std::string&root,std::vector<Result>&results,std::string*error,StatusCallback status,void*context){
+    std::vector<std::string> orbxFiles;collectTree(GTX_ORBX_ROOT,"",orbxFiles);
+    if(orbxFiles.empty()){if(error)*error="تعذر فحص الملفات داخل ORBX لإيجاد المسارات المطابقة";result(results,"فحص ملفات ORBX للتوجيه الذكي",false);return false;}
+    std::map<std::string,std::vector<std::string>> byBase;
+    for(const std::string&rel:orbxFiles){size_t slash=rel.find_last_of('/');std::string base=rel.substr(slash==std::string::npos?0:slash+1);byBase[lowerAscii(base)].push_back(rel);}
+    for(auto&entry:byBase)std::sort(entry.second.begin(),entry.second.end());
+    std::vector<std::string> files;collectTree(root,"",files);
+    std::vector<std::pair<std::string,std::string>> moves;
+    std::map<std::string,std::string> plannedTargets;
+    std::vector<std::string> unknown;
+    for(const std::string&raw:files){
+        const std::string lower=lowerAscii(raw);if(smartAux(lower))continue;
+        size_t slash=raw.find_last_of('/');const std::string base=raw.substr(slash==std::string::npos?0:slash+1);const std::string baseLower=lowerAscii(base);
+        if(baseLower.find('.')==std::string::npos||smartSpecial(baseLower))continue;
+        const std::string source=root+"/"+raw;const std::string normalized=cleanArchiveRelative(raw);
+        auto match=byBase.find(baseLower);
+        if(match!=byBase.end()){
+            bool alreadyAtMatch=false;for(const std::string&candidate:match->second)if(candidate==normalized){alreadyAtMatch=true;break;}
+            if(alreadyAtMatch)continue;
+            if(match->second.size()>1){if(raw.find("gta/")!=std::string::npos)continue;unknown.push_back(base+" (اسم مكرر داخل ORBX)");continue;}
+            const std::string target=root+"/"+match->second[0];
+            if(target==source)continue;
+            auto prior=plannedTargets.find(target);
+            if(prior!=plannedTargets.end()||fileExists(target)||dirExists(target.c_str())){unknown.push_back(base+" (تعارض مسار)");continue;}
+            plannedTargets[target]=source;moves.push_back(std::make_pair(source,target));continue;
+        }
+        if(knownPayload(baseLower)&&raw.find("gta/")!=std::string::npos)continue;
+        unknown.push_back(base);
+    }
+    if(!unknown.empty()){
+        std::string list;for(size_t i=0;i<unknown.size();++i){if(i)list+=", ";list+=unknown[i];}
+        if(error)*error="لم يتم العثور على مسار آمن لهذه الملفات داخل ORBX: "+list;
+        for(const std::string&name:unknown){const std::string message="ملف غير معروف أو مساره ملتبس: "+name;result(results,message.c_str(),false);}
+        return false;
+    }
+    for(const auto&move:moves){
+        const std::string&source=move.first;const std::string&target=move.second;const size_t slash=target.find_last_of('/');
+        if(slash==std::string::npos||!mkdirs(target.substr(0,slash))||fileExists(target)||dirExists(target.c_str())||!copyFile(source,target)){
+            if(error)*error="تعذر توجيه ملف إلى مساره داخل ORBX؛ لم يُحذف الملف الأصلي";result(results,"تنفيذ التوجيه الذكي",false);return false;
+        }
+        if(unlink(source.c_str())!=0){unlink(target.c_str());if(error)*error="تعذر تنظيف نسخة الملف بعد التوجيه؛ لم يكتمل التثبيت";result(results,"تنظيف الملف بعد التوجيه الذكي",false);return false;}
+        const size_t sourceSlash=source.find_last_of('/');const std::string base=source.substr(sourceSlash==std::string::npos?0:sourceSlash+1);const std::string message="توجيه ذكي: "+base;
+        result(results,message.c_str(),true);say(status,context,message.c_str());
+    }
+    return true;
+}
 static size_t enableOrbxLoadFlags(std::string &text,bool &changed){
     static const char*keys[]={"Allow_load_gxt2_files","Allow_load_dlc_gxt2_files","Allow_load_gfx_files"};bool found[3]={false,false,false};std::string out;size_t p=0;
     while(p<text.size()){size_t e=text.find('\n',p);std::string line=text.substr(p,e==std::string::npos?text.size()-p:e-p);size_t eq=line.find('=');
@@ -205,6 +254,8 @@ bool installZip(const std::string &zipPath,const std::string &modId,StatusCallba
     else if(is7z){say(status,context,"فك ملف 7z");unpacked=un7z_ExtractArchive(zipPath.c_str(),expanded.c_str(),nullptr,0x80000)==SZ_OK;}
     else {say(status,context,"فك ملف ZIP وفحص المجلدات الداخلية");mz_zip_archive scan;memset(&scan,0,sizeof(scan));if(mz_zip_reader_init_file(&scan,zipPath.c_str(),0)){unpacked=extractZipTree(scan,expanded);mz_zip_reader_end(&scan);}}
     if(!unpacked){removeTree(expanded);if(error)*error=isRar&&!why.empty()?why:(is7z?"تعذر فك ملف 7z أو أن الملف تالف":"تعذر فك ملف ZIP أو أن الملف تالف");result(results,"فك الأرشيف",false);return false;}
+    say(status,context,"فحص ذكي للملفات الغريبة داخل ORBX");
+    if(!smartRelocateTree(expanded,results,error,status,context)){removeTree(expanded);return false;}
     bool genericOk=genericInstallTree(expanded,modId,status,context,results,error);removeTree(expanded);return genericOk;
 }
 bool listInstalled(std::vector<InstalledMod>&out,std::string*){
