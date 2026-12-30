@@ -47,16 +47,6 @@ if(vs.size()<3||vs[0]!='1'||vs[1]!='.')continue;bool dg=true;for(size_t i=2;i<vs
 int ver=atoi(vs.c_str()+2);if(ver<VER_MIN||ver>VER_MAX)continue;int reg=-1;for(int i=0;i<2;++i)if(rs==REG_ID[i])reg=i;if(reg<0||!safeFileName(fs))continue;
 bool rep=false;for(size_t i=0;i<g_entries.size();++i)if(g_entries[i].ver==ver&&g_entries[i].reg==reg){g_entries[i].file=fs;rep=true;}
 if(!rep){Entry en;en.ver=ver;en.reg=reg;en.file=fs;g_entries.push_back(en);}}}
-static bool copyTree(const std::string&src,const std::string&dst){DIR*d=opendir(src.c_str());if(!d)return false;struct dirent*e;bool ok=true;
-while((e=readdir(d))!=NULL){std::string n=e->d_name;if(n=="."||n=="..")continue;std::string s=src+"/"+n,t=dst+"/"+n;struct stat st;
-if(stat(s.c_str(),&st)!=0){ok=false;continue;}
-if(S_ISDIR(st.st_mode)){if(!mkdirs(t)||!copyTree(s,t))ok=false;}else if(!copyFile(s,t))ok=false;}
-closedir(d);return ok;}
-static void installData(std::string&info){DIR*d=opendir("/app0/assets/data");if(!d)return;struct dirent*e;
-while((e=readdir(d))!=NULL){std::string n=e->d_name;if(n=="."||n=="..")continue;std::string s=std::string("/app0/assets/data/")+n;struct stat st;
-if(stat(s.c_str(),&st)!=0||!S_ISDIR(st.st_mode))continue;std::string t="/data/"+n;
-if(mkdirs(t)&&copyTree(s,t))info+="\nDATA FOLDER: "+t+" (COPIED)";else info+="\nDATA FOLDER: "+t+" (FAILED)";}
-closedir(d);}
 #include "install_ext.inc"
 static bool installMenu(int ver,int reg,std::string&detail){
 const char*file=entryFile(ver,reg);
@@ -65,7 +55,6 @@ std::string src=std::string(ASSET_DIR)+"/"+file,dst=std::string(PLUGIN_DIR)+"/"+
 const std::string pluginLine=dst,section=std::string("[")+REG_ID[reg]+"]";
 if(!mkdirs(PLUGIN_DIR)){detail="CANNOT CREATE /data/GoldHEN/plugins\n"+std::string(strerror(errno));return false;}
 if(!copyFile(src,dst)){detail="COPY FAILED:\n"+src+"\n-> "+dst+"\n"+strerror(errno);return false;}
-std::string dataInfo;installData(dataInfo);
 std::string dataInfo;installData(reg,dataInfo);std::string raw;if(!readFile(INI_PATH,raw,4*1024*1024))raw.clear();
 const std::string oldRaw=raw;const std::string nl=raw.find("\r\n")!=std::string::npos?"\r\n":"\n";
 std::vector<std::string> lines;size_t p=0;
