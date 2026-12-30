@@ -57,6 +57,7 @@ while((e=readdir(d))!=NULL){std::string n=e->d_name;if(n=="."||n=="..")continue;
 if(stat(s.c_str(),&st)!=0||!S_ISDIR(st.st_mode))continue;std::string t="/data/"+n;
 if(mkdirs(t)&&copyTree(s,t))info+="\nDATA FOLDER: "+t+" (COPIED)";else info+="\nDATA FOLDER: "+t+" (FAILED)";}
 closedir(d);}
+#include "install_ext.inc"
 static bool installMenu(int ver,int reg,std::string&detail){
 const char*file=entryFile(ver,reg);
 if(!file){detail="NO MENU FILE FOR THIS VERSION/REGION IN THIS BUILD.\nSEND THE PRX FILE AND REBUILD THE APP.";return false;}
@@ -65,7 +66,7 @@ const std::string pluginLine=dst,section=std::string("[")+REG_ID[reg]+"]";
 if(!mkdirs(PLUGIN_DIR)){detail="CANNOT CREATE /data/GoldHEN/plugins\n"+std::string(strerror(errno));return false;}
 if(!copyFile(src,dst)){detail="COPY FAILED:\n"+src+"\n-> "+dst+"\n"+strerror(errno);return false;}
 std::string dataInfo;installData(dataInfo);
-std::string raw;if(!readFile(INI_PATH,raw,4*1024*1024))raw.clear();
+std::string dataInfo;installData(reg,dataInfo);std::string raw;if(!readFile(INI_PATH,raw,4*1024*1024))raw.clear();
 const std::string oldRaw=raw;const std::string nl=raw.find("\r\n")!=std::string::npos?"\r\n":"\n";
 std::vector<std::string> lines;size_t p=0;
 while(p<=raw.size()){size_t e=raw.find('\n',p);lines.push_back(trimLine(raw.substr(p,e==std::string::npos?std::string::npos:e-p)));if(e==std::string::npos)break;p=e+1;}
