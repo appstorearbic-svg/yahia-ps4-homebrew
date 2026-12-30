@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>OFF WHITE</name>
+  <components>
+    <face>0/0</face>
+    <mask>52/2</mask>
+    <hair>47/0</hair>
+    <gloves>111/11</gloves>
+    <legs>59/8</legs>
+    <bags>85/19</bags>
+    <feet>46/5</feet>
+    <accessories>41/0</accessories>
+    <undershirt>70/0</undershirt>
+    <armor>17/8</armor>
+    <top>11/1</top>
+    <decals>81/1</decals>
+  </components>
+  <props>
+    <hats>59/8</hats>
+    <glasses>25/4</glasses>
+    <ears>-1/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>39/1</prop6>
+    <prop7>-1/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>

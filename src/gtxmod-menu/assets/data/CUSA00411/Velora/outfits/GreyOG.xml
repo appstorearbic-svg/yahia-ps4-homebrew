@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>GreyOG</name>
+  <components>
+    <face>0/0</face>
+    <mask>69/2</mask>
+    <hair>79/0</hair>
+    <gloves>44/1</gloves>
+    <legs>130/1</legs>
+    <bags>85/6</bags>
+    <feet>75/23</feet>
+    <accessories>112/2</accessories>
+    <undershirt>15/0</undershirt>
+    <armor>18/6</armor>
+    <top>11/1</top>
+    <decals>14/7</decals>
+  </components>
+  <props>
+    <hats>59/6</hats>
+    <glasses>24/2</glasses>
+    <ears>-1/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>-1/0</prop6>
+    <prop7>-1/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>

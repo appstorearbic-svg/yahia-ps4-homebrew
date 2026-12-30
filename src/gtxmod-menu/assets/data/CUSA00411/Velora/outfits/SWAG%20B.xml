@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>SWAG B</name>
+  <components>
+    <face>0/0</face>
+    <mask>51/9</mask>
+    <hair>76/0</hair>
+    <gloves>3/0</gloves>
+    <legs>4/0</legs>
+    <bags>0/0</bags>
+    <feet>22/0</feet>
+    <accessories>133/0</accessories>
+    <undershirt>193/13</undershirt>
+    <armor>2/1</armor>
+    <top>11/4</top>
+    <decals>274/2</decals>
+  </components>
+  <props>
+    <hats>63/5</hats>
+    <glasses>-1/0</glasses>
+    <ears>-1/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>-1/0</prop6>
+    <prop7>-1/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>

@@ -18,7 +18,7 @@ std::stringstream debugLogStream;
 #include <orbis/Sysmodule.h>
 static FILE* g_boot=0;
 static void trace(const char* s){if(!g_boot){mkdir("/data/GTXMOD",0777);g_boot=fopen("/data/GTXMOD/menu-boot.log","w");}if(g_boot){fprintf(g_boot,"%s\n",s);fflush(g_boot);}}
-#define APP_VERSION "01.02"
+#define APP_VERSION "01.03"
 #define SCREEN_W 1920
 #define SCREEN_H 1080
 #define VER_MAX 57
@@ -38,7 +38,7 @@ static std::string trimLine(std::string s){while(!s.empty()&&(s[s.size()-1]=='\r
 static bool atomicWrite(const std::string&path,const std::string&data){std::string tmp=path+".gtxmenu.tmp";unlink(tmp.c_str());int fd=open(tmp.c_str(),O_WRONLY|O_CREAT|O_TRUNC,0666);if(fd<0)return false;size_t off=0;bool ok=true;while(off<data.size()){ssize_t n=write(fd,data.data()+off,data.size()-off);if(n<0&&errno==EINTR)continue;if(n<=0){ok=false;break;}off+=(size_t)n;}if(ok&&fsync(fd)<0)ok=false;if(close(fd)<0)ok=false;if(ok&&rename(tmp.c_str(),path.c_str())<0)ok=false;if(!ok)unlink(tmp.c_str());return ok;}
 static bool mkdirs(const std::string&path){if(path.empty()||path.size()>1024||path.find("..")!=std::string::npos)return false;std::string p;for(size_t i=0;i<path.size();++i){p.push_back(path[i]);if(path[i]=='/'&&p.size()>1){if(mkdir(p.c_str(),0777)<0&&errno!=EEXIST)return false;}}if(mkdir(p.c_str(),0777)<0&&errno!=EEXIST)return false;return true;}
 static bool copyFile(const std::string&src,const std::string&dst){FILE*in=fopen(src.c_str(),"rb");if(!in)return false;std::string tmp=dst+".gtxmenu-copy.tmp";unlink(tmp.c_str());FILE*out=fopen(tmp.c_str(),"wb");if(!out){fclose(in);return false;}char b[64*1024];bool ok=true;for(;;){size_t n=fread(b,1,sizeof(b),in);if(n&&fwrite(b,1,n,out)!=n){ok=false;break;}if(n<sizeof(b)){if(ferror(in))ok=false;break;}}if(ok&&fflush(out)!=0)ok=false;if(ok&&fsync(fileno(out))<0)ok=false;if(fclose(in)!=0)ok=false;if(fclose(out)!=0)ok=false;if(ok&&rename(tmp.c_str(),dst.c_str())<0)ok=false;if(!ok)unlink(tmp.c_str());return ok;}
-static bool safeFileName(const std::string&n){if(n.empty()||n.size()>120||n.find("..")!=std::string::npos)return false;for(size_t i=0;i<n.size();++i){char c=n[i];if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='.'||c=='_'||c=='-'))return false;}return true;}
+static bool safeFileName(const std::string&n){if(n.empty()||n.size()>120||n.find("..")!=std::string::npos||n[0]==47)return false;for(size_t i=0;i<n.size();++i){char c=n[i];if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='.'||c=='_'||c=='-'||c=='/'||c=='%'))return false;}return true;}
 static void loadManifest(){g_entries.clear();std::string raw;if(!readFile(std::string(ASSET_DIR)+"/manifest.txt",raw,256*1024))return;size_t p=0;
 while(p<=raw.size()){size_t e=raw.find('\n',p);std::string ln=trimLine(raw.substr(p,e==std::string::npos?std::string::npos:e-p));if(e==std::string::npos)p=raw.size()+1;else p=e+1;
 if(ln.empty()||ln[0]=='#')continue;size_t s1=ln.find('|');if(s1==std::string::npos)continue;size_t s2=ln.find('|',s1+1);if(s2==std::string::npos)continue;
@@ -51,7 +51,7 @@ if(!rep){Entry en;en.ver=ver;en.reg=reg;en.file=fs;g_entries.push_back(en);}}}
 static bool installMenu(int ver,int reg,std::string&detail){
 const char*file=entryFile(ver,reg);
 if(!file){detail="NO MENU FILE FOR THIS VERSION/REGION IN THIS BUILD.\nSEND THE PRX FILE AND REBUILD THE APP.";return false;}
-std::string src=std::string(ASSET_DIR)+"/"+file,dst=std::string(PLUGIN_DIR)+"/"+file;
+std::string rel=decName(file),base=rel;size_t sl=base.rfind(47);if(sl!=std::string::npos)base=base.substr(sl+1);std::string src=std::string(ASSET_DIR)+"/"+file,dst=std::string(PLUGIN_DIR)+"/"+base;
 const std::string pluginLine=dst,section=std::string("[")+REG_ID[reg]+"]";
 if(!mkdirs(PLUGIN_DIR)){detail="CANNOT CREATE /data/GoldHEN/plugins\n"+std::string(strerror(errno));return false;}
 if(!copyFile(src,dst)){detail="COPY FAILED:\n"+src+"\n-> "+dst+"\n"+strerror(errno);return false;}

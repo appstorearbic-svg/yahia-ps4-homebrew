@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Vehicle>
+    <ModelHash>0x5d0aac8f</ModelHash>
+    <InitialHandle>0</InitialHandle>
+    <IsVisible>true</IsVisible>
+    <IsInvincible>false</IsInvincible>
+    <IsBulletProof>false</IsBulletProof>
+    <IsFireProof>false</IsFireProof>
+    <IsExplosionProof>false</IsExplosionProof>
+    <IsMeleeProof>false</IsMeleeProof>
+    <Health>1000</Health>
+    <OpacityLevel>255</OpacityLevel>
+    <VehicleProperties>
+        <Colours>
+            <Primary>111</Primary>
+            <Secondary>0</Secondary>
+            <Pearl>111</Pearl>
+            <Rim>156</Rim>
+        </Colours>
+        <Livery>-1</Livery>
+        <NumberPlateText>61FPK645</NumberPlateText>
+        <NumberPlateIndex>4</NumberPlateIndex>
+        <WheelType>0</WheelType>
+        <WindowTint>-1</WindowTint>
+        <BulletProofTyres>false</BulletProofTyres>
+        <DirtLevel>9.00</DirtLevel>
+        <EngineOn>true</EngineOn>
+        <Neons>
+            <Left>false</Left>
+            <Right>false</Right>
+            <Front>false</Front>
+            <Back>false</Back>
+            <R>255</R><G>0</G><B>255</B>
+        </Neons>
+        <Mods>
+            <_17>false</_17>
+            <_18>false</_18>
+            <_19>false</_19>
+            <_20>false</_20>
+            <_21>false</_21>
+            <_22>false</_22>
+        </Mods>
+    </VehicleProperties>
+    <SpoonerAttachments>
+    </SpoonerAttachments>
+</Vehicle>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>ALINE 5</name>
+  <components>
+    <face>0/0</face>
+    <mask>0/0</mask>
+    <hair>47/0</hair>
+    <gloves>164/6</gloves>
+    <legs>97/9</legs>
+    <bags>81/16</bags>
+    <feet>46/9</feet>
+    <accessories>147/16</accessories>
+    <undershirt>108/1</undershirt>
+    <armor>56/0</armor>
+    <top>0/0</top>
+    <decals>277/6</decals>
+  </components>
+  <props>
+    <hats>59/8</hats>
+    <glasses>30/0</glasses>
+    <ears>-1/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>-1/0</prop6>
+    <prop7>-1/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>

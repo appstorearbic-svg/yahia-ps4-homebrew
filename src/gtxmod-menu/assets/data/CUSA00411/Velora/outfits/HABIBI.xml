@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>HABIBI</name>
+  <components>
+    <face>0/0</face>
+    <mask>115/4</mask>
+    <hair>76/0</hair>
+    <gloves>14/0</gloves>
+    <legs>56/0</legs>
+    <bags>41/0</bags>
+    <feet>62/1</feet>
+    <accessories>41/0</accessories>
+    <undershirt>122/0</undershirt>
+    <armor>16/2</armor>
+    <top>0/0</top>
+    <decals>114/0</decals>
+  </components>
+  <props>
+    <hats>-1/0</hats>
+    <glasses>25/5</glasses>
+    <ears>-1/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>-1/0</prop6>
+    <prop7>-1/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>

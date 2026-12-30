@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>Orange - Spalxs</name>
+  <components>
+    <face>0/0</face>
+    <mask>166/3</mask>
+    <hair>57/0</hair>
+    <gloves>55/0</gloves>
+    <legs>44/100</legs>
+    <bags>80/100</bags>
+    <feet>13/100</feet>
+    <accessories>41/0</accessories>
+    <undershirt>59/1</undershirt>
+    <armor>0/0</armor>
+    <top>11/1</top>
+    <decals>47/2</decals>
+  </components>
+  <props>
+    <hats>59/1</hats>
+    <glasses>1/1</glasses>
+    <ears>-1/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>-1/0</prop6>
+    <prop7>-1/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>

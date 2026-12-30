@@ -1,0 +1,188 @@
+amb@world_human_strip_watch_stand@male_c@base|base
+rcmnigel1bnmt_1b|dance_loop_tyler
+amb@world_human_car_park_attendant@male@base|base
+anim@amb@nightclub_island@dancers@club@|ti_loop_m03
+anim@amb@nightclub_island@dancers@club@|li_loop_m03
+amb@world_human_strip_watch_stand@male_b@base|base
+anim@amb@nightclub_island@dancers@beachdance@|mi_idle_d_m05
+anim@amb@nightclub@mini@dance@dance_solo@female@var_a@|med_center
+anim@amb@nightclub_island@dancers@beachdance@|ti_loop_m04
+anim@amb@nightclub_island@dancers@beachdance@|mi_idle_b_m02
+anim@amb@nightclub@dancers@crowddance_facedj@|hi_dance_facedj_09_v1_female^3
+amb@world_human_partying@female@partying_beer@base|base
+anim@amb@nightclub_island@dancers@club@|li_loop_m01
+anim@amb@nightclub_island@dancers@beachdance@|mi_idle_c_m03
+anim@amb@casino@mini@dance@dance_solo@female@var_a@|med_center
+anim@amb@nightclub@mini@dance@dance_solo@male@var_b@|low_center
+missfbi3_sniping|dance_m_default
+anim@amb@nightclub@dancers@black_madonna_entourage@|hi_dance_facedj_09_v2_male^5
+anim@amb@casino@mini@dance@dance_solo@female@var_a@|low_center
+anim@amb@nightclub@mini@dance@dance_solo@female@var_a@|low_right
+anim@amb@casino@mini@dance@dance_solo@female@var_b@|low_center
+anim@amb@nightclub_island@dancers@beachdance@|li_idle_a_f02
+anim@amb@nightclub_island@dancers@beachdance@|mi_loop_m01
+anim@amb@nightclub_island@dancers@beachdance@|mi_idle_c_m02
+anim@amb@nightclub_island@dancers@club@|ti_loop_f01
+anim@amb@nightclub_island@dancers@club@|li_loop_f01
+amb@world_human_strip_watch_stand@male_a@idle_a|idle_c
+amb@world_human_strip_watch_stand@male_c@base|base
+rcmnigel1bnmt_1b|dance_loop_tyler
+amb@world_human_car_park_attendant@male@base|base
+anim@amb@nightclub_island@dancers@club@|ti_loop_m03
+anim@amb@nightclub_island@dancers@club@|li_loop_m03
+amb@world_human_strip_watch_stand@male_b@base|base
+anim@amb@nightclub_island@dancers@beachdance@|mi_idle_d_m05
+anim@amb@nightclub@mini@dance@dance_solo@female@var_a@|med_center
+anim@amb@nightclub_island@dancers@beachdance@|ti_loop_m04
+anim@amb@nightclub_island@dancers@beachdance@|mi_idle_b_m02
+anim@amb@nightclub@dancers@crowddance_facedj@|hi_dance_facedj_09_v1_female^3
+amb@world_human_partying@female@partying_beer@base|base
+anim@amb@nightclub_island@dancers@club@|li_loop_m01
+anim@amb@nightclub_island@dancers@beachdance@|mi_idle_c_m03
+anim@amb@casino@mini@dance@dance_solo@female@var_a@|med_center
+anim@amb@nightclub@mini@dance@dance_solo@male@var_b@|low_center
+missfbi3_sniping|dance_m_default
+anim@amb@nightclub@dancers@black_madonna_entourage@|hi_dance_facedj_09_v2_male^5
+anim@amb@casino@mini@dance@dance_solo@female@var_a@|low_center
+anim@amb@nightclub@mini@dance@dance_solo@female@var_a@|low_right
+anim@amb@casino@mini@dance@dance_solo@female@var_b@|low_center
+anim@amb@nightclub_island@dancers@beachdance@|li_idle_a_f02
+anim@amb@nightclub_island@dancers@beachdance@|mi_loop_m01
+anim@amb@nightclub_island@dancers@beachdance@|mi_idle_c_m02
+anim@amb@nightclub_island@dancers@club@|ti_loop_f01
+anim@amb@nightclub_island@dancers@club@|li_loop_f01
+amb@world_human_strip_watch_stand@male_a@idle_a|idle_c
+missdocksshowoffcar@base|base_1
+anim@amb@nightclub@peds@|amb_world_human_leaning_male_wall_back_mobile_idle_a
+rcmnigel1a_band_groupies|idle_b_f2
+amb@world_human_leaning@female@wall@back@holding_elbow@base|base
+amb@lo_res_idles@|world_human_lean_female_hand_up_lo_res_base
+amb@lo_res_idles@|world_human_lean_female_texting_lo_res_base
+mini@strip_club@lap_dance_2g@ld_2g_p2|ld_2g_p2_s2
+anim@mp_player_intcelebrationfemale@air_guitar|air_guitar
+move_clown@p_m_zero_idles@|fidget_short_dance
+anim@amb@nightclub@mini@dance@dance_solo@male@var_a@|low_center
+amb@world_human_musician@guitar@male@base|base
+timetable@tracy@ig_5@idle_a|idle_c
+special_ped@tonya@monologue_6@|anybody_wanna
+special_ped@pamela@monologue_1@monologue_1h|pamela_ig_1_p1_letmetellyoumydarlings_7
+special_ped@tonya@franklin_1@|seriously_franklin_get_your_fat
+anim@amb@nightclub@lazlow@hi_podium@|danceidle_hi_15_crazyrobot_laz
+anim@amb@nightclub@lazlow@hi_podium@|danceidle_mi_11_simplepoint_laz
+timetable@tracy@ig_5@idle_a|idle_b
+anim@amb@nightclub@lazlow@hi_podium@|danceidle_hi_11_turnaround_laz
+special_ped@tonya@monologue_6@monologue_6c|anybody_wanna_2
+anim@amb@nightclub@lazlow@hi_podium@|danceidle_li_15_flyingv_laz
+misscarsteal4leadinoutcar_4_ext|leadin_loop_devin
+anim@amb@nightclub@lazlow@hi_podium@|danceidle_hi_13_crotchgrab_laz
+amb@world_human_hang_out_street@male_b@idle_a|idle_a
+rcm_barry2|clown_idle_6
+timetable@tracy@ig_5@idle_a|idle_a
+anim@amb@nightclub@mini@dance@dance_solo@techno_monkey@|high_center_down
+mini@strip_club@idles@dj@base|base
+timetable@tracy@ig_5@idle_b|idle_e
+anim@amb@nightclub@lazlow@hi_podium@|danceidle_hi_11_buttwiggle_f_laz
+anim@amb@nightclub@lazlow@hi_podium@|danceidle_hi_17_spiderman_laz
+anim@amb@nightclub@lazlow@hi_podium@|danceidle_mi_11_pointthrust_laz
+anim@mp_player_intcelebrationmale@peace|peace
+amb@world_human_strip_watch_stand@male_b@idle_a|idle_b
+mp_player_introck|mp_player_int_rock
+anim@amb@nightclub@lazlow@hi_podium@|danceidle_li_15_sexygrind_laz
+anim@amb@nightclub_island@dancers@club@|hi_idle_c_m01
+anim@amb@nightclub@lazlow@hi_podium@|danceidle_hi_17_smackthat_laz
+mp_player_int_upperrock|mp_player_int_rock_exit
+anim@amb@nightclub@lazlow@hi_podium@|danceidle_mi_17_teapotthrust_laz
+anim@amb@nightclub@lazlow@hi_dancefloor@|dancecrowd_li_11_hu_shimmy_laz
+random@peyote@chicken|wakeup
+anim@amb@nightclub@lazlow@hi_railing@|ambclub_09_mi_hi_bellydancer_laz
+anim@amb@nightclub@lazlow@hi_dancefloor@|dancecrowd_li_15_handup_laz
+anim@amb@nightclub@mini@dance@dance_solo@male@var_a@|high_center
+anim@amb@casino@mini@dance@dance_solo@female@var_b@|high_center
+anim@amb@nightclub@mini@dance@dance_solo@female@var_a@|low_center_down
+anim@amb@nightclub@mini@dance@dance_solo@female@var_a@|high_center
+anim@amb@nightclub_island@dancers@club@|hi_loop_m03
+anim@amb@casino@mini@dance@dance_solo@female@var_a@|high_center
+anim@amb@nightclub@mini@dance@dance_solo@jumper@|high_left_up
+anim@amb@nightclub_island@dancers@beachdance@|mi_idle_c_m05
+anim@amb@nightclub_island@dancers@beachdance@|mi_idle_a_f02
+anim@amb@nightclub_island@dancers@beachdance@|hi_idle_c_m04
+anim@amb@casino@mini@dance@dance_solo@female@var_b@|high_right_up
+timetable@tracy@ig_5@idle_b|idle_d
+anim@amb@casino@mini@dance@dance_solo@female@var_b@|med_left
+anim@amb@nightclub_island@dancers@beachdance@|hi_idle_c_m03
+anim@amb@nightclub_island@dancers@beachdance@|hi_idle_d_m02
+anim@amb@nightclub_island@dancers@beachdanceprop@|mi_loop_f02
+anim@amb@casino@mini@dance@dance_solo@female@var_b@|med_center
+anim@amb@nightclub@lazlow@hi_railing@|ambclub_13_mi_hi_sexualgriding_laz
+anim@amb@nightclub@lazlow@hi_dancefloor@|crowddance_hi_11_handup_laz
+anim@amb@nightclub@lazlow@hi_railing@|ambclub_12_mi_hi_bootyshake_laz
+misschinese2_crystalmazemcs1_cs|dance_loop_tao
+anim@amb@nightclub@dancers@crowddance_facedj@hi_intensity|hi_dance_facedj_09_v2_female^1
+anim@amb@nightclub@dancers@crowddance_facedj@hi_intensity|hi_dance_facedj_09_v2_female^3
+anim@amb@nightclub_island@dancers@club@|hi_loop_f03
+anim@amb@casino@mini@dance@dance_solo@female@var_a@|high_right_up
+anim@amb@casino@mini@dance@dance_solo@female@var_b@|high_left_up
+anim@amb@casino@mini@dance@dance_solo@female@var_a@|high_left_up
+anim@amb@casino@mini@dance@dance_solo@female@var_b@|high_center_down
+anim@amb@nightclub_island@dancers@beachdance@|hi_idle_d_m04
+anim@amb@casino@mini@dance@dance_solo@female@var_a@|high_center_down
+anim@amb@nightclub_island@dancers@beachdanceprop@|mi_idle_c_f02
+anim@amb@nightclub_island@dancers@beachdance@|mi_idle_c_m04
+anim@amb@nightclub@mini@dance@dance_solo@male@var_b@|high_center
+anim@amb@nightclub_island@dancers@club@|hi_loop_f02
+anim@amb@casino@mini@dance@dance_solo@female@var_b@|med_right
+anim@amb@casino@mini@dance@dance_solo@female@var_b@|med_center_up
+timetable@maid@couch@|base
+missheist_jewelleadinout|jh_int_outro_loop_a
+anim@heists@fleeca_bank@hostages@intro|intro_loop_ped_a
+anim@amb@business@cfid@cfid_desk_no_work_bgen_chair_no_work@|phone_search_lazyworker
+switch@michael@sitting|idle
+missah_2_ext_altleadinout|sofa_loop
+anim@heists@heist_safehouse_intro@variations@female@tv|tv_part_one_loop
+timetable@reunited@ig_10|isthisthebest_amanda
+switch@franklin@stripclub|002113_02_fras_15_stripclub_idle
+anim@amb@nightclub@smoking@|base
+timetable@tracy@ig_14@|ig_14_base_tracy
+timetable@reunited@ig_10|base_amanda
+missheist_jewelleadinoutjh_endscene|loop_mic
+anim@amb@business@cfm@cfm_machine_no_work@|hanging_out_operator
+switch@michael@goodbye_to_jimmy|base
+anim@heists@heist_safehouse_intro@phone_couch@female|phone_couch_female_idle
+switch@michael@parkbench_smoke_ranger|parkbench_smoke_ranger_loop
+anim@amb@nightclub@smoking@|blunt_idle_a
+anim@amb@board_room@stenographer@paper@|base_right_amy_skater_01
+rcmtmom_1leadinout|tmom_1_rcm_p3_leadout_loop
+amb@lo_res_idles@|world_human_picnic_female_lo_res_base
+switch@trevor@scares_tramp|trev_scares_tramp_idle_tramp
+anim@heists@fleeca_bank@ig_7_jetski_owner|owner_idle
+switch@michael@tv_w_kids|001520_02_mics3_14_tv_w_kids_exit_trc
+anim@amb@casino@out_of_money@ped_male@02b@base|base
+anim@amb@business@bgen@bgen_no_work@|sit_phone_phoneputdown_idle_nowork
+timetable@jimmy@mics3_ig_15@|idle_a_jimmy
+amb@world_human_picnic@female@base|base
+anim_heist@arcade_combined@|jimmy@_smoking_idle_01
+amb@world_human_picnic@male@base|base
+mini@triathlon|idle_e
+mini@triathlon|idle_d
+rcmfanatic1maryann_stretchidle_b|idle_e
+sol_3_int-24|cs_devin_dual-24
+misscarsteal1leadin|devon_idle_02
+rcmfanatic3|ef_3_rcm_loop_maryann
+family_5_mcs_2-3|cs_fabien_dual-3
+mini@triathlon|ig_2_gen_warmup_04
+amb@world_human_muscle_flex@arms_in_front@idle_a|idle_b
+anim@amb@business@cfm@cfm_drying_notes@|stretch_worker
+amb@world_human_yoga@female@base|base_b
+amb@world_human_jog_standing@female@base|base
+rcmcollect_paperleadinout@|meditiate_idle
+timetable@denice@ig_1|idle_b
+timetable@reunited@ig_2|jimmy_getknocked
+mini@triathlon|idle_a
+amb@world_human_yoga@female@base|base_c
+timetable@amanda@ig_4|ig_4_idle
+amb@world_human_muscle_flex@arms_at_side@idle_a|idle_a
+amb@world_human_sit_ups@male@base|base
+amb@world_human_jog_standing@male@base|base
+amb@world_human_push_ups@male@base|base
+amb@world_human_muscle_flex@arms_at_side@base|base
+family_5_mcs_1-3|cs_amandatownley_dual-3

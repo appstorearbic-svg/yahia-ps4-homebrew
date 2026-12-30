@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>Hero</name>
+  <components>
+    <face>0/0</face>
+    <mask>0/0</mask>
+    <hair>37/0</hair>
+    <gloves>62/0</gloves>
+    <legs>87/23</legs>
+    <bags>85/13</bags>
+    <feet>48/1</feet>
+    <accessories>125/0</accessories>
+    <undershirt>145/0</undershirt>
+    <armor>21/3</armor>
+    <top>105/0</top>
+    <decals>15/0</decals>
+  </components>
+  <props>
+    <hats>59/3</hats>
+    <glasses>30/6</glasses>
+    <ears>-1/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>-1/0</prop6>
+    <prop7>-1/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>
