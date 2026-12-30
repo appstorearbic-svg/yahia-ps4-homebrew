@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>RedNWHITE</name>
+  <components>
+    <face>0/0</face>
+    <mask>0/0</mask>
+    <hair>48/0</hair>
+    <gloves>128/11</gloves>
+    <legs>136/4</legs>
+    <bags>0/0</bags>
+    <feet>49/0</feet>
+    <accessories>116/16</accessories>
+    <undershirt>152/0</undershirt>
+    <armor>19/4</armor>
+    <top>11/3</top>
+    <decals>287/3</decals>
+  </components>
+  <props>
+    <hats>59/8</hats>
+    <glasses>-1/0</glasses>
+    <ears>-1/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>-1/0</prop6>
+    <prop7>-1/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>

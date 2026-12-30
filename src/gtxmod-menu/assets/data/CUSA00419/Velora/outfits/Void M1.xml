@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>Void M1</name>
+  <components>
+    <face>0/0</face>
+    <mask>55/0</mask>
+    <hair>80/0</hair>
+    <gloves>83/0</gloves>
+    <legs>26/0</legs>
+    <bags>81/16</bags>
+    <feet>55/9</feet>
+    <accessories>41/0</accessories>
+    <undershirt>122/0</undershirt>
+    <armor>19/8</armor>
+    <top>11/0</top>
+    <decals>118/8</decals>
+  </components>
+  <props>
+    <hats>59/8</hats>
+    <glasses>7/0</glasses>
+    <ears>-1/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>-1/0</prop6>
+    <prop7>-1/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>

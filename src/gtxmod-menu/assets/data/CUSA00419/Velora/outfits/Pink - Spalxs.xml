@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>Pink - Spalxs</name>
+  <components>
+    <face>0/0</face>
+    <mask>115/25</mask>
+    <hair>57/0</hair>
+    <gloves>110/11</gloves>
+    <legs>87/23</legs>
+    <bags>85/13</bags>
+    <feet>47/11</feet>
+    <accessories>124/1</accessories>
+    <undershirt>125/4</undershirt>
+    <armor>0/2</armor>
+    <top>0/0</top>
+    <decals>306/10</decals>
+  </components>
+  <props>
+    <hats>1/0</hats>
+    <glasses>-1/0</glasses>
+    <ears>-1/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>-1/0</prop6>
+    <prop7>-1/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>

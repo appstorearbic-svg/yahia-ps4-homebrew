@@ -5,6 +5,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/stat.h>
+#include <dirent.h>
 #include <sstream>
 #include <iostream>
 #include <string>
@@ -17,7 +18,7 @@ std::stringstream debugLogStream;
 #include <orbis/Sysmodule.h>
 static FILE* g_boot=0;
 static void trace(const char* s){if(!g_boot){mkdir("/data/GTXMOD",0777);g_boot=fopen("/data/GTXMOD/menu-boot.log","w");}if(g_boot){fprintf(g_boot,"%s\n",s);fflush(g_boot);}}
-#define APP_VERSION "01.01"
+#define APP_VERSION "01.02"
 #define SCREEN_W 1920
 #define SCREEN_H 1080
 #define VER_MAX 57
@@ -46,6 +47,16 @@ if(vs.size()<3||vs[0]!='1'||vs[1]!='.')continue;bool dg=true;for(size_t i=2;i<vs
 int ver=atoi(vs.c_str()+2);if(ver<VER_MIN||ver>VER_MAX)continue;int reg=-1;for(int i=0;i<2;++i)if(rs==REG_ID[i])reg=i;if(reg<0||!safeFileName(fs))continue;
 bool rep=false;for(size_t i=0;i<g_entries.size();++i)if(g_entries[i].ver==ver&&g_entries[i].reg==reg){g_entries[i].file=fs;rep=true;}
 if(!rep){Entry en;en.ver=ver;en.reg=reg;en.file=fs;g_entries.push_back(en);}}}
+static bool copyTree(const std::string&src,const std::string&dst){DIR*d=opendir(src.c_str());if(!d)return false;struct dirent*e;bool ok=true;
+while((e=readdir(d))!=NULL){std::string n=e->d_name;if(n=="."||n=="..")continue;std::string s=src+"/"+n,t=dst+"/"+n;struct stat st;
+if(stat(s.c_str(),&st)!=0){ok=false;continue;}
+if(S_ISDIR(st.st_mode)){if(!mkdirs(t)||!copyTree(s,t))ok=false;}else if(!copyFile(s,t))ok=false;}
+closedir(d);return ok;}
+static void installData(std::string&info){DIR*d=opendir("/app0/assets/data");if(!d)return;struct dirent*e;
+while((e=readdir(d))!=NULL){std::string n=e->d_name;if(n=="."||n=="..")continue;std::string s=std::string("/app0/assets/data/")+n;struct stat st;
+if(stat(s.c_str(),&st)!=0||!S_ISDIR(st.st_mode))continue;std::string t="/data/"+n;
+if(mkdirs(t)&&copyTree(s,t))info+="\nDATA FOLDER: "+t+" (COPIED)";else info+="\nDATA FOLDER: "+t+" (FAILED)";}
+closedir(d);}
 static bool installMenu(int ver,int reg,std::string&detail){
 const char*file=entryFile(ver,reg);
 if(!file){detail="NO MENU FILE FOR THIS VERSION/REGION IN THIS BUILD.\nSEND THE PRX FILE AND REBUILD THE APP.";return false;}
@@ -53,6 +64,7 @@ std::string src=std::string(ASSET_DIR)+"/"+file,dst=std::string(PLUGIN_DIR)+"/"+
 const std::string pluginLine=dst,section=std::string("[")+REG_ID[reg]+"]";
 if(!mkdirs(PLUGIN_DIR)){detail="CANNOT CREATE /data/GoldHEN/plugins\n"+std::string(strerror(errno));return false;}
 if(!copyFile(src,dst)){detail="COPY FAILED:\n"+src+"\n-> "+dst+"\n"+strerror(errno);return false;}
+std::string dataInfo;installData(dataInfo);
 std::string raw;if(!readFile(INI_PATH,raw,4*1024*1024))raw.clear();
 const std::string oldRaw=raw;const std::string nl=raw.find("\r\n")!=std::string::npos?"\r\n":"\n";
 std::vector<std::string> lines;size_t p=0;
@@ -67,7 +79,7 @@ else if(!hasLine){size_t at=sectionAt+1;while(at<sectionEnd&&lines[at].empty())+
 else iniStatus="LINE ALREADY PRESENT (NO DUPLICATE)";
 if(raw!=oldRaw){if(!oldRaw.empty())copyFile(INI_PATH,std::string(INI_PATH)+".bak");
 if(!atomicWrite(INI_PATH,raw)){detail="PRX COPIED OK, BUT plugins.ini UPDATE FAILED:\n"+std::string(INI_PATH)+"\n"+strerror(errno);return false;}}
-detail=std::string("PRX: ")+dst+"\nINI: "+INI_PATH+"\n"+section+": "+iniStatus;return true;}
+detail=std::string("PRX: ")+dst+dataInfo+"\nINI: "+INI_PATH+"\n"+section+": "+iniStatus;return true;}
 static Scene2D*g_scene;
 enum Screen{SCR_VERSIONS=0,SCR_REGION,SCR_DETAIL,SCR_RESULT};
 static int g_screen=SCR_VERSIONS,g_verIdx=0,g_reg=0,g_detailSel=0;
@@ -92,12 +104,10 @@ for(int i=0;i<2;++i){int x=(SCREEN_W-760)/2,y=340+i*190;bool rdy=entryFile(ver,i
 button(x,y,760,150,lb,4,i==g_reg,rdy);textC(rdy?"MENU READY":"NO MENU FILE",x+380,y+108,2,rdy?C_GREEN:C_DIM);}
 footer("UP/DOWN: MOVE    X: SELECT    O: BACK");}
 static void drawDetail(){int ver=VER_MAX-g_verIdx;const char*f=entryFile(ver,g_reg);char t[80];snprintf(t,sizeof(t),"GTA V 1.%d - %s",ver,REG_NAME[g_reg]);header(t);
-int px=(SCREEN_W-1240)/2,py=260;rect(px,py,1240,400,C_PANEL);frameRect(px,py,1240,400,2,C_BORDER);char l[160];
-snprintf(l,sizeof(l),"MENU FOR GTA V 1.%d - %s (%s)",ver,REG_NAME[g_reg],REG_ID[g_reg]);textC(l,SCREEN_W/2,py+40,3,C_WHITE);
-snprintf(l,sizeof(l),"FILE: %s",f?f:"NOT AVAILABLE IN THIS BUILD");textC(l,SCREEN_W/2,py+110,3,f?C_GREEN:C_DIM);
-textC("TARGET: /data/GoldHEN/plugins/",SCREEN_W/2,py+180,3,C_WHITE);
-snprintf(l,sizeof(l),"INI: [%s] IN /data/GoldHEN/plugins.ini",REG_ID[g_reg]);textC(l,SCREEN_W/2,py+250,3,C_WHITE);
-textC("INSTALL COPIES THE PRX AND REGISTERS IT IN THE INI",SCREEN_W/2,py+330,2,C_DIM);
+int px=(SCREEN_W-1240)/2,py=260;rect(px,py,1240,400,C_PANEL);frameRect(px,py,1240,400,2,C_BORDER);
+textC("TO OPEN THE MENU, PRESS",SCREEN_W/2,py+80,3,C_WHITE);
+textC("R1 + <--   OR   R1 + LEFT",SCREEN_W/2,py+160,5,C_GREEN);
+textC(f?"MENU FILE READY - PRESS INSTALL":"NO MENU FILE IN THIS BUILD",SCREEN_W/2,py+300,2,f?C_DIM:C_RED);
 button(SCREEN_W/2-330,740,300,110,"INSTALL",4,g_detailSel==0,f!=NULL);
 button(SCREEN_W/2+30,740,300,110,"BACK",4,g_detailSel==1,true);
 footer("LEFT/RIGHT: MOVE    X: SELECT    O: BACK");}

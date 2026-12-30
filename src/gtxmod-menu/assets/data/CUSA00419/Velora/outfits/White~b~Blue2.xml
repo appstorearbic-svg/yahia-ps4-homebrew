@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>White~b~Blue2</name>
+  <components>
+    <face>0/0</face>
+    <mask>134/1</mask>
+    <hair>54/0</hair>
+    <gloves>8/0</gloves>
+    <legs>61/8</legs>
+    <bags>0/0</bags>
+    <feet>47/5</feet>
+    <accessories>118/0</accessories>
+    <undershirt>148/1</undershirt>
+    <armor>21/8</armor>
+    <top>11/4</top>
+    <decals>287/1</decals>
+  </components>
+  <props>
+    <hats>59/8</hats>
+    <glasses>-1/0</glasses>
+    <ears>-1/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>29/0</prop6>
+    <prop7>15/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>Grey - Spalxs</name>
+  <components>
+    <face>0/0</face>
+    <mask>91/7</mask>
+    <hair>49/0</hair>
+    <gloves>110/3</gloves>
+    <legs>59/6</legs>
+    <bags>82/0</bags>
+    <feet>55/7</feet>
+    <accessories>124/1</accessories>
+    <undershirt>78/3</undershirt>
+    <armor>16/2</armor>
+    <top>11/0</top>
+    <decals>192/3</decals>
+  </components>
+  <props>
+    <hats>59/6</hats>
+    <glasses>-1/0</glasses>
+    <ears>-1/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>28/0</prop6>
+    <prop7>6/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>

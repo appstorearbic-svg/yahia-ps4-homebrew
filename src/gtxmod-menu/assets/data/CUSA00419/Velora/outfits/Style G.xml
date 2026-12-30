@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<outfit>
+  <name>Style G</name>
+  <components>
+    <face>0/0</face>
+    <mask>54/0</mask>
+    <hair>76/0</hair>
+    <gloves>44/0</gloves>
+    <legs>59/9</legs>
+    <bags>0/0</bags>
+    <feet>48/0</feet>
+    <accessories>125/0</accessories>
+    <undershirt>122/0</undershirt>
+    <armor>15/2</armor>
+    <top>11/0</top>
+    <decals>388/1</decals>
+  </components>
+  <props>
+    <hats>59/9</hats>
+    <glasses>2/0</glasses>
+    <ears>0/0</ears>
+    <watches>-1/0</watches>
+    <bracelets>-1/0</bracelets>
+    <prop5>-1/0</prop5>
+    <prop6>28/0</prop6>
+    <prop7>6/0</prop7>
+    <prop8>-1/0</prop8>
+    <prop9>-1/0</prop9>
+  </props>
+</outfit>
