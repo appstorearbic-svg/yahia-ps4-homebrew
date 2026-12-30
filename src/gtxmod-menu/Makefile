@@ -1,7 +1,7 @@
 .RECIPEPREFIX := >
 TITLE      := GTXMOD Menu
 VERSION    := 01.00
-TITLE_ID   := YAHIA2005
+TITLE_ID   := YAHI00004
 CONTENT_ID := IV0000-YAHIA2005_00-GTXMODMENU000001
 LIBS       := -lc -lkernel -lc++ -lSceVideoOut -lScePad -lSceUserService -lSceSysmodule
 TOOLCHAIN  := $(OO_PS4_TOOLCHAIN)
