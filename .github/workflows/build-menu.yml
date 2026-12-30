@@ -1,0 +1,42 @@
+name: Build GTXMOD Menu
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/build-menu.yml'
+      - 'src/gtxmod-menu/**'
+      - 'tools/create_gp4_from_tree.py'
+      - 'tools/fix_gp4_dirs.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld make curl tar libssl3 libssl-dev
+          curl -L --fail --retry 3 -o /tmp/libssl1.1.deb https://deb.debian.org/debian/pool/main/o/openssl/libssl1.1_1.1.1w-0+deb11u1_amd64.deb
+          sudo dpkg -i /tmp/libssl1.1.deb
+          echo "LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"
+      - name: Toolchain
+        run: |
+          mkdir -p tools
+          curl -L --fail --retry 3 -o /tmp/oo.tar.gz https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz
+          tar -xzf /tmp/oo.tar.gz -C tools
+      - name: Build
+        run: |
+          export OO_PS4_TOOLCHAIN="$GITHUB_WORKSPACE/tools/OpenOrbis/PS4Toolchain"
+          export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+          cd src/gtxmod-menu && make clean && make -j2
+          mkdir -p "$GITHUB_WORKSPACE/finish"
+          cp -f IV0000-YAHI00004_00-GTXMODMENU000001.pkg "$GITHUB_WORKSPACE/finish/GTXMOD-Menu.pkg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTXMOD-Menu-PS4
+          path: finish/GTXMOD-Menu.pkg
+          if-no-files-found: error
+          retention-days: 30
