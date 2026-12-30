@@ -22,6 +22,7 @@ jobs:
           curl -L --fail --retry 3 -o /tmp/libssl1.1.deb https://deb.debian.org/debian/pool/main/o/openssl/libssl1.1_1.1.1w-0+deb11u1_amd64.deb
           sudo dpkg -i /tmp/libssl1.1.deb
           echo "LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"
+          python3 -m pip install pillow
       - name: Toolchain
         run: |
           mkdir -p tools

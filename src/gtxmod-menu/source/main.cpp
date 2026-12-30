@@ -14,6 +14,9 @@
 #include "graphics.h"
 #include "font8x8_basic.h"
 std::stringstream debugLogStream;
+#include <orbis/Sysmodule.h>
+static FILE* g_boot=0;
+static void trace(const char* s){if(!g_boot){mkdir("/data/GTXMOD",0777);g_boot=fopen("/data/GTXMOD/menu-boot.log","w");}if(g_boot){fprintf(g_boot,"%s\n",s);fflush(g_boot);}}
 #define APP_VERSION "01.00"
 #define SCREEN_W 1920
 #define SCREEN_H 1080
@@ -127,15 +130,15 @@ if(ok){if(g_detailSel==0)doInstall();else g_screen=SCR_REGION;}
 if(back)g_screen=SCR_REGION;break;
 default:if(ok||back)g_screen=SCR_VERSIONS;break;}}
 int main(){setvbuf(stdout,NULL,_IONBF,0);loadManifest();
-g_scene=new Scene2D(SCREEN_W,SCREEN_H,4);
-if(!g_scene->Init(0xC000000,2)){printf("GTXMOD Menu: video init failed\n");for(;;)sleep(1);}
-if(scePadInit()!=0)printf("GTXMOD Menu: pad init failed\n");
+trace("main entered");sceSysmoduleLoadModule(ORBIS_SYSMODULE_VIDEO_OUT);sceSysmoduleLoadModule(ORBIS_SYSMODULE_AUDIO_OUT);sceSysmoduleLoadModule(ORBIS_SYSMODULE_PAD);sceSysmoduleLoadModule(ORBIS_SYSMODULE_USER_SERVICE);trace("modules loaded");g_scene=new Scene2D(SCREEN_W,SCREEN_H,4);
+if(!g_scene->Init(0xC000000,2)){trace("video init FAILED");return 1;}
+trace("video ok");if(scePadInit()!=0){trace("pad init failed");return 4;}trace("pad ok");
 OrbisUserServiceInitializeParams up;up.priority=ORBIS_KERNEL_PRIO_FIFO_LOWEST;
 sceUserServiceInitialize(&up);int userId=0;sceUserServiceGetInitialUser(&userId);
-int pad=scePadOpen(userId,0,0,NULL);int frameID=0;unsigned prev=0;
+int pad=scePadOpen(userId,0,0,NULL);trace("user ok");if(pad<0){trace("pad open failed");return 7;}trace("pad opened");int frameID=0;unsigned prev=0;
 for(;;){OrbisPadData pd;memset(&pd,0,sizeof(pd));unsigned cur=0;
 if(pad>=0&&scePadReadState(pad,&pd)==0)cur=pd.buttons;
-handleInput(cur,prev);
+if(frameID==0)trace("first frame");handleInput(cur,prev);
 switch(g_screen){case SCR_VERSIONS:drawVersions();break;case SCR_REGION:drawRegion();break;case SCR_DETAIL:drawDetail();break;default:drawResult();break;}
 g_scene->SubmitFlip(frameID);g_scene->FrameWait(frameID);g_scene->FrameBufferSwap();++frameID;prev=cur;}
 return 0;}
