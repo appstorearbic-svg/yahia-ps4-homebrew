@@ -130,9 +130,9 @@ if(ok){if(g_detailSel==0)doInstall();else g_screen=SCR_REGION;}
 if(back)g_screen=SCR_REGION;break;
 default:if(ok||back)g_screen=SCR_VERSIONS;break;}}
 int main(){setvbuf(stdout,NULL,_IONBF,0);loadManifest();
-trace("main entered");sceSysmoduleLoadModule(ORBIS_SYSMODULE_VIDEO_OUT);sceSysmoduleLoadModule(ORBIS_SYSMODULE_AUDIO_OUT);sceSysmoduleLoadModule(ORBIS_SYSMODULE_PAD);sceSysmoduleLoadModule(ORBIS_SYSMODULE_USER_SERVICE);trace("modules loaded");g_scene=new Scene2D(SCREEN_W,SCREEN_H,4);
+trace("main entered");sceSysmoduleLoadModuleInternal(ORBIS_SYSMODULE_INTERNAL_VIDEO_OUT);sceSysmoduleLoadModuleInternal(ORBIS_SYSMODULE_INTERNAL_PAD);sceSysmoduleLoadModuleInternal(ORBIS_SYSMODULE_INTERNAL_USER_SERVICE);trace("modules loaded");g_scene=new Scene2D(SCREEN_W,SCREEN_H,4);
 if(!g_scene->Init(0xC000000,2)){trace("video init FAILED");return 1;}
-trace("video ok");if(scePadInit()!=0){trace("pad init failed");return 4;}trace("pad ok");
+g_scene->SetActiveFrameBuffer(0);trace("video ok");if(scePadInit()!=0){trace("pad init failed");return 4;}trace("pad ok");
 OrbisUserServiceInitializeParams up;up.priority=ORBIS_KERNEL_PRIO_FIFO_LOWEST;
 sceUserServiceInitialize(&up);int userId=0;sceUserServiceGetInitialUser(&userId);
 int pad=scePadOpen(userId,0,0,NULL);trace("user ok");if(pad<0){trace("pad open failed");return 7;}trace("pad opened");int frameID=0;unsigned prev=0;

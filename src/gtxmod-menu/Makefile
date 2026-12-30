@@ -8,7 +8,7 @@ TOOLCHAIN  := $(OO_PS4_TOOLCHAIN)
 PROJDIR    := source
 INTDIR     := build
 ASSETS     := $(shell find assets -type f -print 2>/dev/null)
-OBJS       := $(patsubst $(PROJDIR)/%.cpp,$(INTDIR)/%.o,$(wildcard $(PROJDIR)/*.cpp))
+OBJS       := $(INTDIR)/graphics.o $(patsubst $(PROJDIR)/%.cpp,$(INTDIR)/%.o,$(wildcard $(PROJDIR)/*.cpp))
 CXXFLAGS   := -Wno-c++11-narrowing --target=x86_64-pc-freebsd12-elf -D_GNU_SOURCE -O2 -fPIC -funwind-tables -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -std=c++11 -isystem $(TOOLCHAIN)/include/c++/v1 -I$(TOOLCHAIN)/samples/_common -I$(PROJDIR)
 LDFLAGS    := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib $(LIBS) $(TOOLCHAIN)/lib/crt1.o
 TOOLS      := $(TOOLCHAIN)/bin/linux
