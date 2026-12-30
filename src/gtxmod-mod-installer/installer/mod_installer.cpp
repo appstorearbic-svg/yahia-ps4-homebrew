@@ -138,6 +138,8 @@ static std::string lowerAscii(std::string s){for(char&c:s)if(c>='A'&&c<='Z')c=st
 static bool knownPayload(const std::string&name){const std::string lower=lowerAscii(name);static const char*exts[]={".rpf",".meta",".omt",".dat",".xml",".ytd",".ydr",".yft",".ymap",".ybn",".ymt",".awc",".rel",".bik",".img",".gfx"};for(const char*e:exts)if(endsWith(lower,e))return true;return false;}
 static void collectTree(const std::string&root,const std::string&rel,std::vector<std::string>&files){std::string dir=rel.empty()?root:root+"/"+rel;DIR*d=opendir(dir.c_str());if(!d)return;struct dirent*e;while((e=readdir(d))){if(!strcmp(e->d_name,".")||!strcmp(e->d_name,".."))continue;std::string child=rel.empty()?e->d_name:rel+"/"+e->d_name;std::string p=root+"/"+child;struct stat st;if(stat(p.c_str(),&st)!=0)continue;if(S_ISDIR(st.st_mode))collectTree(root,child,files);else if(S_ISREG(st.st_mode))files.push_back(child);}closedir(d);}
 static std::string cleanArchiveRelative(std::string p){for(char&c:p)if(c=='\\')c='/';while(!p.empty()&&p[0]=='/')p.erase(0,1);size_t z=p.find("zip/");if(z==0)p=p.substr(4);if(p.compare(0,5,"orbx/")==0)p=p.substr(5);return p;}
+static std::string smartNormalizePath(std::string p){for(char&c:p)if(c=='\\')c='/';while(!p.empty()&&p[0]=='/')p.erase(0,1);p=lowerAscii(p);bool stripped=true;while(stripped){stripped=false;static const char*prefixes[]={"zip/","data/orbx/","orbx/","data/"};for(const char*prefix:prefixes){const size_t n=strlen(prefix);if(p.compare(0,n,prefix)==0){p.erase(0,n);stripped=true;break;}}}return p;}
+static bool smartHasExplicitGtaPath(const std::string&path){return path.compare(0,4,"gta/")==0||path.find("/gta/")!=std::string::npos;}
 static bool smartAux(const std::string&lower){static const char*x[]={".txt",".jpg",".jpeg",".png",".gif",".bmp",".ini",".md",".nfo",".html",".htm",".url",".pdf",".json",".cfg",".log",".zip",".rar",".7z",".exe"};for(const char*e:x)if(endsWith(lower,e))return true;return false;}
 static bool smartSpecial(const std::string&lower){static const char*n[]={"dlc.rpf","vehicles.rpf","scaleform_platform_ps4.rpf","font_lib_efigs_ps4.gfx","rockstar_logos.bik","dlclist.xml"};for(const char*v:n)if(lower==v)return true;return false;}
 static bool smartRelocateTree(const std::string&root,std::vector<Result>&results,std::string*error,StatusCallback status,void*context){
@@ -154,19 +156,41 @@ static bool smartRelocateTree(const std::string&root,std::vector<Result>&results
         const std::string lower=lowerAscii(raw);if(smartAux(lower))continue;
         size_t slash=raw.find_last_of('/');const std::string base=raw.substr(slash==std::string::npos?0:slash+1);const std::string baseLower=lowerAscii(base);
         if(baseLower.find('.')==std::string::npos||smartSpecial(baseLower))continue;
-        const std::string source=root+"/"+raw;const std::string normalized=cleanArchiveRelative(raw);
+        const std::string source=root+"/"+raw;const std::string normalized=smartNormalizePath(raw);
         auto match=byBase.find(baseLower);
         if(match!=byBase.end()){
-            bool alreadyAtMatch=false;for(const std::string&candidate:match->second)if(candidate==normalized){alreadyAtMatch=true;break;}
-            if(alreadyAtMatch)continue;
-            if(match->second.size()>1){if(raw.find("gta/")!=std::string::npos)continue;unknown.push_back(base+" (اسم مكرر داخل ORBX)");continue;}
-            const std::string target=root+"/"+match->second[0];
+            std::vector<std::string> hinted;
+            for(const std::string&candidate:match->second){
+                const std::string candidatePath=smartNormalizePath(candidate);
+                const bool exact=normalized==candidatePath;
+                const bool suffix=normalized.size()>candidatePath.size()&&normalized.compare(normalized.size()-candidatePath.size(),candidatePath.size(),candidatePath)==0&&normalized[normalized.size()-candidatePath.size()-1]=='/';
+                if(exact||suffix)hinted.push_back(candidate);
+            }
+            std::string selected;
+            if(hinted.size()==1)selected=hinted[0];
+            else if(hinted.size()>1){
+                size_t longest=0;std::vector<std::string> best;
+                for(const std::string&candidate:hinted){const size_t n=smartNormalizePath(candidate).size();if(n>longest){longest=n;best.clear();}if(n==longest)best.push_back(candidate);}
+                if(best.size()==1)selected=best[0];
+            }
+            if(selected.empty()&&!smartHasExplicitGtaPath(normalized)){
+                size_t shallowest=static_cast<size_t>(-1);std::vector<std::string> best;
+                for(const std::string&candidate:match->second){const std::string path=smartNormalizePath(candidate);const size_t depth=static_cast<size_t>(std::count(path.begin(),path.end(),'/'));if(depth<shallowest){shallowest=depth;best.clear();}if(depth==shallowest)best.push_back(candidate);}
+                if(best.size()==1)selected=best[0];
+            }
+            if(selected.empty()){
+                if(smartHasExplicitGtaPath(normalized))continue;
+                std::string options;for(const std::string&candidate:match->second){if(!options.empty())options+=" | ";options+=candidate;}
+                unknown.push_back(base+" (اختيارات متعددة: "+options+")");continue;
+            }
+            if(smartNormalizePath(selected)==normalized)continue;
+            const std::string target=root+"/"+selected;
             if(target==source)continue;
             auto prior=plannedTargets.find(target);
             if(prior!=plannedTargets.end()||fileExists(target)||dirExists(target.c_str())){unknown.push_back(base+" (تعارض مسار)");continue;}
             plannedTargets[target]=source;moves.push_back(std::make_pair(source,target));continue;
         }
-        if(knownPayload(baseLower)&&raw.find("gta/")!=std::string::npos)continue;
+        if(knownPayload(baseLower)&&smartHasExplicitGtaPath(normalized))continue;
         unknown.push_back(base);
     }
     if(!unknown.empty()){
@@ -181,7 +205,7 @@ static bool smartRelocateTree(const std::string&root,std::vector<Result>&results
             if(error)*error="تعذر توجيه ملف إلى مساره داخل ORBX؛ لم يُحذف الملف الأصلي";result(results,"تنفيذ التوجيه الذكي",false);return false;
         }
         if(unlink(source.c_str())!=0){unlink(target.c_str());if(error)*error="تعذر تنظيف نسخة الملف بعد التوجيه؛ لم يكتمل التثبيت";result(results,"تنظيف الملف بعد التوجيه الذكي",false);return false;}
-        const size_t sourceSlash=source.find_last_of('/');const std::string base=source.substr(sourceSlash==std::string::npos?0:sourceSlash+1);const std::string message="توجيه ذكي: "+base;
+        const size_t sourceSlash=source.find_last_of('/');const std::string base=source.substr(sourceSlash==std::string::npos?0:sourceSlash+1);const std::string targetRel=target.substr(root.size()+1);const std::string message="توجيه ذكي: "+base+" -> /data/orbx/"+targetRel;
         result(results,message.c_str(),true);say(status,context,message.c_str());
     }
     return true;
