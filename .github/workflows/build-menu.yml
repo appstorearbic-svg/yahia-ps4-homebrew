@@ -7,6 +7,7 @@ on:
       - 'src/gtxmod-menu/**'
       - 'tools/create_gp4_from_tree.py'
       - 'tools/fix_gp4_dirs.py'
+      - 'src/gtxmod-menu/source/telegram_image.h'
   workflow_dispatch:
 permissions:
   contents: read
