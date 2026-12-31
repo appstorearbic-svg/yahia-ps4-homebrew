@@ -18,7 +18,7 @@ std::stringstream debugLogStream;
 #include <orbis/Sysmodule.h>
 static FILE* g_boot=0;
 static void trace(const char* s){if(!g_boot){mkdir("/data/GTXMOD",0777);g_boot=fopen("/data/GTXMOD/menu-boot.log","w");}if(g_boot){fprintf(g_boot,"%s\n",s);fflush(g_boot);}}
-#define APP_VERSION "01.12"
+#define APP_VERSION "01.13"
 #define SCREEN_W 1920
 #define SCREEN_H 1080
 #define VER_MAX 57
@@ -174,26 +174,27 @@ for(int r=0;r<5;++r){int w=132-r*18;rect(880+r*9,996+r*11,w,12,r==0?Color{30,40,
 for(int i=0;i<8;++i)if((f+i*13)%44<22)rect(1560+rnd(i+200,90),930+rnd(i+260,26),3,3,Color{150,170,90});}
 static void header(const char*sub){bgScene();rect(0,0,SCREEN_W,6,g_deleteMode?C_RED:C_GREEN);textC(g_deleteMode?"DELETE MODE":"GTXMOD MENU",SCREEN_W/2,40,6,g_deleteMode?C_RED:C_GREEN);textC(sub,SCREEN_W/2,116,3,C_WHITE);char vb[32];snprintf(vb,sizeof(vb),"v%s",APP_VERSION);text(vb,SCREEN_W-(int)strlen(vb)*16-30,24,2,C_DIM);}
 static void footer(const char*s){textC(s,SCREEN_W/2,1020,2,C_DIM);}
+static const char* dispVer(int v){static char b[16];if(v==45)return "1.00";if(v==44)return "1.05";snprintf(b,sizeof(b),"1.%d",v);return b;}
 static void drawVersions(){header(g_deleteMode?"SELECT VERSION TO DELETE":"GTA V MOD MENU INSTALLER - GOLDHEN");int ready=0;for(int i=0;i<VER_COUNT;++i)if(verReady(VER_MAX-i))++ready;
 char line[96];snprintf(line,sizeof(line),"SELECT GAME VERSION   (READY: %d/%d)",ready,VER_COUNT);textC(line,SCREEN_W/2,180,3,C_WHITE);
 const int bw=300,bh=104,gx=40,gy=26,x0=(SCREEN_W-(5*bw+4*gx))/2,y0=250;
 int cells=g_deleteMode?VER_COUNT:VER_COUNT+1;
 for(int i=0;i<cells;++i){int x=x0+(i%5)*(bw+gx),y=y0+(i/5)*(bh+gy);
 if(i==VER_COUNT){rect(x,y,bw,bh,i==g_verIdx?C_SEL:C_PANEL2);frameRect(x,y,bw,bh,i==g_verIdx?4:2,C_RED);textC("DELETE",x+bw/2,y+bh/2-16,4,i==g_verIdx?C_WHITE:C_RED);}
-else{char lb[16];snprintf(lb,sizeof(lb),"1.%d",VER_MAX-i);button(x,y,bw,bh,lb,4,i==g_verIdx,verReady(VER_MAX-i));}}
+else{char lb[16];int vv=VER_MAX-i;if(vv==45)strcpy(lb,"1.00");else if(vv==44)strcpy(lb,"1.05");else snprintf(lb,sizeof(lb),"1.%d",vv);button(x,y,bw,bh,lb,4,i==g_verIdx,verReady(vv));}}
 footer(g_deleteMode?"DPAD: MOVE    X: DELETE    O: EXIT DELETE":"DPAD: MOVE    X: SELECT");}
-static void drawMenu(){int ver=VER_MAX-g_verIdx;char t[64];snprintf(t,sizeof(t),"%s 1.%d - SELECT MOD MENU",g_deleteMode?"DELETE":"VERSION",ver);header(t);
+static void drawMenu(){int ver=VER_MAX-g_verIdx;char t[64];snprintf(t,sizeof(t),"%s %s - SELECT MOD MENU",g_deleteMode?"DELETE":"VERSION",dispVer(ver));header(t);
 int n=(int)g_menus.size();
 for(int i=0;i<n;++i){int x=(SCREEN_W-760)/2,y=300+i*180;bool rdy=entryFor(ver,g_menus[i],0)!=NULL||entryFor(ver,g_menus[i],1)!=NULL;
 button(x,y,760,140,g_menus[i].c_str(),5,i==g_menuIdx,rdy);}
 footer("UP/DOWN: MOVE    X: SELECT    O: BACK");}
-static void drawRegion(){int ver=VER_MAX-g_verIdx;const char*mn=g_menuIdx<(int)g_menus.size()?g_menus[g_menuIdx].c_str():"";char t[64];snprintf(t,sizeof(t),"%s 1.%d %s",g_deleteMode?"DELETE":"VERSION",ver,mn);header(t);
+static void drawRegion(){int ver=VER_MAX-g_verIdx;const char*mn=g_menuIdx<(int)g_menus.size()?g_menus[g_menuIdx].c_str():"";char t[64];snprintf(t,sizeof(t),"%s %s %s",g_deleteMode?"DELETE":"VERSION",dispVer(ver),mn);header(t);
 for(int i=0;i<2;++i){int x=(SCREEN_W-760)/2,y=340+i*190;bool rdy=entryFor(ver,g_menus[g_menuIdx],i)!=NULL;char lb[64];snprintf(lb,sizeof(lb),"%s - %s",REG_ID[i],REG_NAME[i]);
 button(x,y,760,150,lb,4,i==g_reg,rdy);textC(rdy?(g_deleteMode?"INSTALLED":"MENU READY"):"NOT INSTALLED",x+380,y+108,2,rdy?C_GREEN:C_DIM);}
 footer("UP/DOWN: MOVE    X: SELECT    O: BACK");}
-static void drawDetail(){int ver=VER_MAX-g_verIdx;const Entry*en=entryFor(ver,g_menus[g_menuIdx],g_reg);const char*f=en?en->file.c_str():NULL;char t[80];snprintf(t,sizeof(t),"%s 1.%d %s - %s",g_deleteMode?"DELETE":"VERSION",ver,g_menus[g_menuIdx].c_str(),REG_NAME[g_reg]);header(t);
+static void drawDetail(){int ver=VER_MAX-g_verIdx;const Entry*en=entryFor(ver,g_menus[g_menuIdx],g_reg);const char*f=en?en->file.c_str():NULL;char t[80];snprintf(t,sizeof(t),"%s %s %s - %s",g_deleteMode?"DELETE":"VERSION",dispVer(ver),g_menus[g_menuIdx].c_str(),REG_NAME[g_reg]);header(t);
 int px=(SCREEN_W-1240)/2,py=260;rect(px,py,1240,400,C_PANEL);frameRect(px,py,1240,400,2,g_deleteMode?C_RED:C_BORDER);
-if(!g_deleteMode){textC("TO OPEN THE MENU, PRESS",SCREEN_W/2,py+80,3,C_WHITE);if(g_menuIdx<(int)g_menus.size()&&g_menus[g_menuIdx]=="Beach"){beachHint(SCREEN_W/2,py+160,5,C_GREEN);}else{const char*hint=(g_menuIdx<(int)g_menus.size()&&g_menus[g_menuIdx].find("Oxagon")!=std::string::npos)?"X + <--   OR   X + LEFT":"R1 + <--   OR   R1 + LEFT";textC(hint,SCREEN_W/2,py+160,5,C_GREEN);}}
+if(!g_deleteMode){textC("TO OPEN THE MENU, PRESS",SCREEN_W/2,py+80,3,C_WHITE);if(g_menuIdx<(int)g_menus.size()&&g_menus[g_menuIdx]=="Beach"){beachHint(SCREEN_W/2,py+160,5,C_GREEN);}else{const char*hint=(g_menuIdx<(int)g_menus.size()&&(g_menus[g_menuIdx].find("Oxagon")!=std::string::npos||g_menus[g_menuIdx].find("Scorpion")!=std::string::npos))?"X + <--   OR   X + LEFT":"R1 + <--   OR   R1 + LEFT";textC(hint,SCREEN_W/2,py+160,5,C_GREEN);}}
 else{textC("THIS WILL REMOVE THE MENU FROM YOUR PS4",SCREEN_W/2,py+80,3,C_WHITE);textC("ARE YOU SURE?",SCREEN_W/2,py+160,5,C_RED);}
 textC(f?(g_deleteMode?"MENU FOUND - PRESS DELETE":"MENU FILE READY - PRESS INSTALL"):"NO MENU FOUND",SCREEN_W/2,py+300,2,f?C_DIM:C_RED);
 button(SCREEN_W/2-330,740,300,110,g_deleteMode?"DELETE":"INSTALL",4,g_detailSel==0,f!=NULL);

@@ -31,3 +31,13 @@
 1.53|CUSA00411|1.53/CUSA00411/Beach-offline-1.53-6.8v4.prx|Beach
 1.55|CUSA00419|1.55/CUSA00419/BeachMenu155.prx|Beach
 1.55|CUSA00411|1.55/CUSA00411/BeachMenu155.prx|Beach
+1.45|CUSA00419|1.45/CUSA00419/ScorpionMenu-v1.2b-100US.prx|Scorpion
+1.44|CUSA00411|1.44/CUSA00411/ScorpionMenu-v1.2b-100EU.prx|Scorpion
+1.46|CUSA00419|1.46/CUSA00419/ScorpionMenu-v1.2b-146.prx|Scorpion
+1.46|CUSA00411|1.46/CUSA00411/ScorpionMenu-v1.2b-146.prx|Scorpion
+1.48|CUSA00419|1.48/CUSA00419/ScorpionMenu-v1.2b-148.prx|Scorpion
+1.48|CUSA00411|1.48/CUSA00411/ScorpionMenu-v1.2b-148.prx|Scorpion
+1.49|CUSA00419|1.49/CUSA00419/ScorpionMenu-v1.2b-149.prx|Scorpion
+1.49|CUSA00411|1.49/CUSA00411/ScorpionMenu-v1.2b-149.prx|Scorpion
+1.50|CUSA00419|1.50/CUSA00419/ScorpionMenu-v1.2b-150.prx|Scorpion
+1.50|CUSA00411|1.50/CUSA00411/ScorpionMenu-v1.2b-150.prx|Scorpion
