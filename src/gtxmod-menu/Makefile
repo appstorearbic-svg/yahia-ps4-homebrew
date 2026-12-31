@@ -1,6 +1,6 @@
 .RECIPEPREFIX := >
 TITLE      := GTXMOD Menu
-VERSION    := 01.09
+VERSION    := 01.10
 TITLE_ID   := YAHI00004
 CONTENT_ID := IV0000-YAHI00004_00-GTXMODMENU000001
 LIBS       := -lc -lkernel -lc++ -lSceVideoOut -lScePad -lSceUserService -lSceSysmodule
