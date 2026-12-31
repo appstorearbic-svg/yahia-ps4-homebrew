@@ -7,7 +7,6 @@ on:
       - 'src/gtxmod-menu/**'
       - 'tools/create_gp4_from_tree.py'
       - 'tools/fix_gp4_dirs.py'
-      - 'src/gtxmod-menu/source/telegram_image.h'
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,26 +35,29 @@ jobs:
       - name: Prepare Telegram HQ Image
         run: |
           python3 << 'EOF'
-from PIL import Image
-W,H=1280,720
-im=Image.open('src/gtxmod-menu/assets/telegram.png').convert('RGBA')
-bg=Image.new('RGBA',(W,H),(0,0,0,255))
-im.thumbnail((W,H),Image.LANCZOS)
-bg.paste(im,((W-im.width)//2,(H-im.height)//2),im)
-d=list(bg.getdata())
-with open('src/gtxmod-menu/source/telegram_image.h','w') as f:
-    f.write('static const int TELEGRAM_W=%d;
-static const int TELEGRAM_H=%d;
-static const unsigned char TELEGRAM_PIXELS[]={
-'%(W,H))
-    for i in range(0,len(d),24):
-        f.write(','.join(str(v) for px in d[i:i+24] for v in px)+',
-')
-    f.write('};
-')
-EOF
-          rm -f src/gtxmod-menu/assets/telegram.png
-- name: Build
+          import os
+          from PIL import Image
+          src='src/gtxmod-menu/assets/telegram.png'
+          hdr='src/gtxmod-menu/source/telegram_image.h'
+          if os.path.exists(src):
+              W,H=1280,720
+              im=Image.open(src).convert('RGBA')
+              bg=Image.new('RGBA',(W,H),(0,0,0,255))
+              im.thumbnail((W,H),Image.LANCZOS)
+              bg.paste(im,((W-im.width)//2,(H-im.height)//2),im)
+              d=list(bg.getdata())
+              with open(hdr,'w') as f:
+                  f.write('static const int TELEGRAM_W=%d;\nstatic const int TELEGRAM_H=%d;\nstatic const unsigned char TELEGRAM_PIXELS[]={\n'%(W,H))
+                  for i in range(0,len(d),24):
+                      f.write(','.join(str(v) for px in d[i:i+24] for v in px)+',\n')
+                  f.write('};\n')
+              os.remove(src)
+              print('telegram_image.h generated OK')
+          else:
+              assert os.path.exists(hdr), 'telegram.png and telegram_image.h both missing!'
+              print('using committed telegram_image.h')
+          EOF
+      - name: Build
         run: |
           export OO_PS4_TOOLCHAIN="$GITHUB_WORKSPACE/tools/OpenOrbis/PS4Toolchain"
           export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
