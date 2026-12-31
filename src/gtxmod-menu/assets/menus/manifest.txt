@@ -41,3 +41,5 @@
 1.49|CUSA00411|1.49/CUSA00411/ScorpionMenu-v1.2b-149.prx|Scorpion
 1.50|CUSA00419|1.50/CUSA00419/ScorpionMenu-v1.2b-150.prx|Scorpion
 1.50|CUSA00411|1.50/CUSA00411/ScorpionMenu-v1.2b-150.prx|Scorpion
+1.57|CUSA00419|1.57/CUSA00419/BeachMenu157.prx|Beach
+1.57|CUSA00411|1.57/CUSA00411/BeachMenu157.prx|Beach

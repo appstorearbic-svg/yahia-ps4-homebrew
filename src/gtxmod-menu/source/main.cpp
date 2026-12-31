@@ -19,7 +19,7 @@ std::stringstream debugLogStream;
 #include <orbis/Sysmodule.h>
 static FILE* g_boot=0;
 static void trace(const char* s){if(!g_boot){mkdir("/data/GTXMOD",0777);g_boot=fopen("/data/GTXMOD/menu-boot.log","w");}if(g_boot){fprintf(g_boot,"%s\n",s);fflush(g_boot);}}
-#define APP_VERSION "01.14"
+#define APP_VERSION "01.15"
 #define SCREEN_W 1920
 #define SCREEN_H 1080
 #define VER_MAX 57
@@ -140,6 +140,7 @@ static void text(const char*s,int x,int y,int sc,const Color&c){for(;*s;++s,x+=8
 static void textC(const char*s,int cx,int y,int sc,const Color&c){text(s,cx-(int)strlen(s)*4*sc,y,sc,c);}
 static void sq(int x,int y,int s,const Color&c){rect(x,y,s,2,c);rect(x,y+s-2,s,2,c);rect(x,y,2,s,c);rect(x+s-2,y,2,s,c);}
 static void beachHint(int cx,int y,int sc,const Color&c){const char*m=" + <--      L1 + ";int ss=6*sc,tw=ss*2+(int)strlen(m)*8*sc,x=cx-tw/2;sq(x,y+sc,ss,c);text(m,x+ss,y,sc,c);sq(x+ss+(int)strlen(m)*8*sc,y+sc,ss,c);}
+static void beachHint57(int cx,int y,int sc,const Color&c){const char*m=" + <---";int ss=6*sc,tw=ss+(int)strlen(m)*8*sc,x=cx-tw/2;sq(x,y+sc,ss,c);text(m,x+ss,y,sc,c);}
 static void button(int x,int y,int w,int h,const char*label,int sc,bool sel,bool ready){Color bg=sel?C_SEL:(ready?C_PANEL:C_PANEL2);Color br=sel?C_AMBER:C_BORDER;Color fg=ready?(sel?C_WHITE:C_GREEN):C_DIM;
 if(g_deleteMode){br=C_RED;if(ready&&sel)fg=C_WHITE;else if(ready)fg=C_RED;else fg=C_DIM;}
 rect(x,y,w,h,bg);frameRect(x,y,w,h,sel?4:2,br);textC(label,x+w/2,y+h/2-4*sc,sc,fg);}
@@ -192,7 +193,7 @@ footer("UP/DOWN: MOVE    X: SELECT    O: BACK");}
 static void drawRegion(){int ver=g_selVer;const char*mn=g_menuIdx<(int)g_menus.size()?g_menus[g_menuIdx].c_str():"";char t[64];snprintf(t,sizeof(t),"%s %s %s",g_deleteMode?"DELETE":"VERSION",dispVer(ver),mn);header(t);if(ver==45||ver==44){int i=(ver==45?0:1);int x=(SCREEN_W-760)/2,y=400;bool rdy=entryFor(ver,g_menus[g_menuIdx],i)!=NULL;char lb[64];snprintf(lb,sizeof(lb),"%s - %s",REG_ID[i],REG_NAME[i]);button(x,y,760,150,lb,4,true,rdy);textC(rdy?(g_deleteMode?"INSTALLED":"MENU READY"):"NOT INSTALLED",x+380,y+108,2,rdy?C_GREEN:C_DIM);}else{for(int i=0;i<2;++i){int x=(SCREEN_W-760)/2,y=340+i*190;bool rdy=entryFor(ver,g_menus[g_menuIdx],i)!=NULL;char lb[64];snprintf(lb,sizeof(lb),"%s - %s",REG_ID[i],REG_NAME[i]);button(x,y,760,150,lb,4,i==g_reg,rdy);textC(rdy?(g_deleteMode?"INSTALLED":"MENU READY"):"NOT INSTALLED",x+380,y+108,2,rdy?C_GREEN:C_DIM);}}footer("UP/DOWN: MOVE    X: SELECT    O: BACK");}
 static void drawDetail(){int ver=g_selVer;const Entry*en=entryFor(ver,g_menus[g_menuIdx],g_reg);const char*f=en?en->file.c_str():NULL;char t[80];snprintf(t,sizeof(t),"%s %s %s - %s",g_deleteMode?"DELETE":"VERSION",dispVer(ver),g_menus[g_menuIdx].c_str(),REG_NAME[g_reg]);header(t);
 int px=(SCREEN_W-1240)/2,py=260;rect(px,py,1240,400,C_PANEL);frameRect(px,py,1240,400,2,g_deleteMode?C_RED:C_BORDER);
-if(!g_deleteMode){textC("TO OPEN THE MENU, PRESS",SCREEN_W/2,py+80,3,C_WHITE);if(g_menuIdx<(int)g_menus.size()&&g_menus[g_menuIdx]=="Beach"){beachHint(SCREEN_W/2,py+160,5,C_GREEN);}else{const char*hint=(g_menuIdx<(int)g_menus.size()&&(g_menus[g_menuIdx].find("Oxagon")!=std::string::npos||g_menus[g_menuIdx].find("Scorpion")!=std::string::npos))?"X + <--   OR   X + LEFT":"R1 + <--   OR   R1 + LEFT";textC(hint,SCREEN_W/2,py+160,5,C_GREEN);}}
+if(!g_deleteMode){textC("TO OPEN THE MENU, PRESS",SCREEN_W/2,py+80,3,C_WHITE);if(g_menuIdx<(int)g_menus.size()&&g_menus[g_menuIdx]=="Beach"){(ver==57?beachHint57:beachHint)(SCREEN_W/2,py+160,5,C_GREEN);}else{const char*hint=(g_menuIdx<(int)g_menus.size()&&(g_menus[g_menuIdx].find("Oxagon")!=std::string::npos||g_menus[g_menuIdx].find("Scorpion")!=std::string::npos))?"X + <--   OR   X + LEFT":"R1 + <--   OR   R1 + LEFT";textC(hint,SCREEN_W/2,py+160,5,C_GREEN);}}
 else{textC("THIS WILL REMOVE THE MENU FROM YOUR PS4",SCREEN_W/2,py+80,3,C_WHITE);textC("ARE YOU SURE?",SCREEN_W/2,py+160,5,C_RED);}
 textC(f?(g_deleteMode?"MENU FOUND - PRESS DELETE":"MENU FILE READY - PRESS INSTALL"):"NO MENU FOUND",SCREEN_W/2,py+300,2,f?C_DIM:C_RED);
 button(SCREEN_W/2-330,740,300,110,g_deleteMode?"DELETE":"INSTALL",4,g_detailSel==0,f!=NULL);
