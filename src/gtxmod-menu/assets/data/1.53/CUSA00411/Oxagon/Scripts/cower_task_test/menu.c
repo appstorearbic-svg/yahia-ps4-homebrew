@@ -1,0 +1,1 @@
+void main() {TASK_COWER(PLAYER_PED_ID(), 3333);}
