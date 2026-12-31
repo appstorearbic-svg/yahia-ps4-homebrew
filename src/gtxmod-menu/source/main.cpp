@@ -19,7 +19,7 @@ std::stringstream debugLogStream;
 #include <orbis/Sysmodule.h>
 static FILE* g_boot=0;
 static void trace(const char* s){if(!g_boot){mkdir("/data/GTXMOD",0777);g_boot=fopen("/data/GTXMOD/menu-boot.log","w");}if(g_boot){fprintf(g_boot,"%s\n",s);fflush(g_boot);}}
-#define APP_VERSION "01.14"
+#define APP_VERSION "01.14-HQ"
 #define SCREEN_W 1920
 #define SCREEN_H 1080
 #define VER_MAX 57
