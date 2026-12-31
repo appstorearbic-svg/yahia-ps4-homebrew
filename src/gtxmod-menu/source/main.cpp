@@ -18,7 +18,7 @@ std::stringstream debugLogStream;
 #include <orbis/Sysmodule.h>
 static FILE* g_boot=0;
 static void trace(const char* s){if(!g_boot){mkdir("/data/GTXMOD",0777);g_boot=fopen("/data/GTXMOD/menu-boot.log","w");}if(g_boot){fprintf(g_boot,"%s\n",s);fflush(g_boot);}}
-#define APP_VERSION "01.05"
+#define APP_VERSION "01.06"
 #define SCREEN_W 1920
 #define SCREEN_H 1080
 #define VER_MAX 57
@@ -191,7 +191,7 @@ button(x,y,760,150,lb,4,i==g_reg,rdy);textC(rdy?(g_deleteMode?"INSTALLED":"MENU 
 footer("UP/DOWN: MOVE    X: SELECT    O: BACK");}
 static void drawDetail(){int ver=VER_MAX-g_verIdx;const Entry*en=entryFor(ver,g_menus[g_menuIdx],g_reg);const char*f=en?en->file.c_str():NULL;char t[80];snprintf(t,sizeof(t),"%s 1.%d %s - %s",g_deleteMode?"DELETE":"VERSION",ver,g_menus[g_menuIdx].c_str(),REG_NAME[g_reg]);header(t);
 int px=(SCREEN_W-1240)/2,py=260;rect(px,py,1240,400,C_PANEL);frameRect(px,py,1240,400,2,g_deleteMode?C_RED:C_BORDER);
-if(!g_deleteMode){textC("TO OPEN THE MENU, PRESS",SCREEN_W/2,py+80,3,C_WHITE);const char*hint=(g_menuIdx<(int)g_menus.size()&&g_menus[g_menuIdx]=="Oxagon")?"<-- + X   OR   LEFT + X":"R1 + <--   OR   R1 + LEFT";textC(hint,SCREEN_W/2,py+160,5,C_GREEN);}
+if(!g_deleteMode){textC("TO OPEN THE MENU, PRESS",SCREEN_W/2,py+80,3,C_WHITE);const char*hint=(g_menuIdx<(int)g_menus.size()&&g_menus[g_menuIdx]=="Oxagon")?"X + <--   OR   X + LEFT":"R1 + <--   OR   R1 + LEFT";textC(hint,SCREEN_W/2,py+160,5,C_GREEN);}
 else{textC("THIS WILL REMOVE THE MENU FROM YOUR PS4",SCREEN_W/2,py+80,3,C_WHITE);textC("ARE YOU SURE?",SCREEN_W/2,py+160,5,C_RED);}
 textC(f?(g_deleteMode?"MENU FOUND - PRESS DELETE":"MENU FILE READY - PRESS INSTALL"):"NO MENU FOUND",SCREEN_W/2,py+300,2,f?C_DIM:C_RED);
 button(SCREEN_W/2-330,740,300,110,g_deleteMode?"DELETE":"INSTALL",4,g_detailSel==0,f!=NULL);
