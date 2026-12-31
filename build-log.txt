@@ -1,0 +1,373 @@
+build	UNKNOWN STEP	﻿2026-12-30T16:07:12.1660944Z Current runner version: '2.338.2'
+build	UNKNOWN STEP	2026-12-30T16:07:12.1686109Z ##[group]Runner Image Provisioner
+build	UNKNOWN STEP	2026-12-30T16:07:12.1686943Z Hosted Compute Agent
+build	UNKNOWN STEP	2026-12-30T16:07:12.1687523Z Version: 20261207.648
+build	UNKNOWN STEP	2026-12-30T16:07:12.1688144Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+build	UNKNOWN STEP	2026-12-30T16:07:12.1688825Z Build Date: 2026-12-07T12:11:09Z
+build	UNKNOWN STEP	2026-12-30T16:07:12.1689476Z Worker ID: {968635f1-c7f6-4dd0-a60c-b8c20d024afd}
+build	UNKNOWN STEP	2026-12-30T16:07:12.1690158Z Region: westus3
+build	UNKNOWN STEP	2026-12-30T16:07:12.1690841Z Cloud: Azure
+build	UNKNOWN STEP	2026-12-30T16:07:12.1691379Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:12.1692818Z ##[group]Operating System
+build	UNKNOWN STEP	2026-12-30T16:07:12.1693436Z Ubuntu
+build	UNKNOWN STEP	2026-12-30T16:07:12.1693931Z 26.04.1
+build	UNKNOWN STEP	2026-12-30T16:07:12.1694393Z LTS
+build	UNKNOWN STEP	2026-12-30T16:07:12.1694926Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:12.1695432Z ##[group]Runner Image
+build	UNKNOWN STEP	2026-12-30T16:07:12.1695997Z Image: ubuntu-26.04
+build	UNKNOWN STEP	2026-12-30T16:07:12.1696563Z Version: 20261214.36.1
+build	UNKNOWN STEP	2026-12-30T16:07:12.1697726Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+build	UNKNOWN STEP	2026-12-30T16:07:12.1699122Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+build	UNKNOWN STEP	2026-12-30T16:07:12.1699988Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:12.1701187Z ##[group]GITHUB_TOKEN Permissions
+build	UNKNOWN STEP	2026-12-30T16:07:12.1703596Z Contents: read
+build	UNKNOWN STEP	2026-12-30T16:07:12.1704177Z Metadata: read
+build	UNKNOWN STEP	2026-12-30T16:07:12.1704646Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:12.1707160Z Secret source: Actions
+build	UNKNOWN STEP	2026-12-30T16:07:12.1708011Z Cache mode: write
+build	UNKNOWN STEP	2026-12-30T16:07:12.1708735Z Prepare workflow directory
+build	UNKNOWN STEP	2026-12-30T16:07:12.2042817Z Prepare all required actions
+build	UNKNOWN STEP	2026-12-30T16:07:12.2116577Z Getting action download info
+build	UNKNOWN STEP	2026-12-30T16:07:12.6094592Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+build	UNKNOWN STEP	2026-12-30T16:07:12.7192073Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+build	UNKNOWN STEP	2026-12-30T16:07:12.8786798Z Complete job name: build
+build	UNKNOWN STEP	2026-12-30T16:07:12.9664517Z ##[group]Run actions/checkout@v4
+build	UNKNOWN STEP	2026-12-30T16:07:12.9665699Z with:
+build	UNKNOWN STEP	2026-12-30T16:07:12.9666509Z   repository: appstorearbic-svg/yahia-ps4-homebrew
+build	UNKNOWN STEP	2026-12-30T16:07:12.9671209Z   token: ***
+build	UNKNOWN STEP	2026-12-30T16:07:12.9671883Z   ssh-strict: true
+build	UNKNOWN STEP	2026-12-30T16:07:12.9672477Z   ssh-user: git
+build	UNKNOWN STEP	2026-12-30T16:07:12.9673059Z   persist-credentials: true
+build	UNKNOWN STEP	2026-12-30T16:07:12.9673737Z   clean: true
+build	UNKNOWN STEP	2026-12-30T16:07:12.9674362Z   sparse-checkout-cone-mode: true
+build	UNKNOWN STEP	2026-12-30T16:07:12.9675069Z   fetch-depth: 1
+build	UNKNOWN STEP	2026-12-30T16:07:12.9675644Z   fetch-tags: false
+build	UNKNOWN STEP	2026-12-30T16:07:12.9676222Z   show-progress: true
+build	UNKNOWN STEP	2026-12-30T16:07:12.9676854Z   lfs: false
+build	UNKNOWN STEP	2026-12-30T16:07:12.9677409Z   submodules: false
+build	UNKNOWN STEP	2026-12-30T16:07:12.9678034Z   set-safe-directory: true
+build	UNKNOWN STEP	2026-12-30T16:07:12.9678701Z   allow-unsafe-pr-checkout: false
+build	UNKNOWN STEP	2026-12-30T16:07:12.9679741Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:13.0882705Z Syncing repository: appstorearbic-svg/yahia-ps4-homebrew
+build	UNKNOWN STEP	2026-12-30T16:07:13.0886663Z ##[group]Getting Git version info
+build	UNKNOWN STEP	2026-12-30T16:07:13.0888681Z Working directory is '/home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew'
+build	UNKNOWN STEP	2026-12-30T16:07:13.0891513Z [command]/usr/bin/git version
+build	UNKNOWN STEP	2026-12-30T16:07:13.0892673Z git version 2.56.1
+build	UNKNOWN STEP	2026-12-30T16:07:13.0895410Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:13.0900741Z Temporarily overriding HOME='/home/runner/work/_temp/b37a2b6a-4f65-42ca-a1db-d60aed7316dd' before making global git config changes
+build	UNKNOWN STEP	2026-12-30T16:07:13.0903506Z Adding repository directory to the temporary git global config as a safe directory
+build	UNKNOWN STEP	2026-12-30T16:07:13.0906051Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew
+build	UNKNOWN STEP	2026-12-30T16:07:13.0909763Z Deleting the contents of '/home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew'
+build	UNKNOWN STEP	2026-12-30T16:07:13.0912623Z ##[group]Initializing the repository
+build	UNKNOWN STEP	2026-12-30T16:07:13.0913762Z [command]/usr/bin/git init /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew
+build	UNKNOWN STEP	2026-12-30T16:07:13.1028834Z hint: Using 'master' as the name for the initial branch. This default branch name
+build	UNKNOWN STEP	2026-12-30T16:07:13.1031735Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+build	UNKNOWN STEP	2026-12-30T16:07:13.1032852Z hint: to use in all of your new repositories, which will suppress this warning,
+build	UNKNOWN STEP	2026-12-30T16:07:13.1033917Z hint: call:
+build	UNKNOWN STEP	2026-12-30T16:07:13.1035168Z hint:
+build	UNKNOWN STEP	2026-12-30T16:07:13.1036361Z hint: 	git config --global init.defaultBranch <name>
+build	UNKNOWN STEP	2026-12-30T16:07:13.1037937Z hint:
+build	UNKNOWN STEP	2026-12-30T16:07:13.1039134Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+build	UNKNOWN STEP	2026-12-30T16:07:13.1041345Z hint: 'development'. The just-created branch can be renamed via this command:
+build	UNKNOWN STEP	2026-12-30T16:07:13.1043053Z hint:
+build	UNKNOWN STEP	2026-12-30T16:07:13.1044156Z hint: 	git branch -m <name>
+build	UNKNOWN STEP	2026-12-30T16:07:13.1045372Z hint:
+build	UNKNOWN STEP	2026-12-30T16:07:13.1046771Z hint: Disable this message with "git config set advice.defaultBranchName false"
+build	UNKNOWN STEP	2026-12-30T16:07:13.1049668Z Initialized empty Git repository in /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/.git/
+build	UNKNOWN STEP	2026-12-30T16:07:13.1059369Z [command]/usr/bin/git remote add origin https://github.com/appstorearbic-svg/yahia-ps4-homebrew
+build	UNKNOWN STEP	2026-12-30T16:07:13.1124706Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:13.1129083Z ##[group]Disabling automatic garbage collection
+build	UNKNOWN STEP	2026-12-30T16:07:13.1130841Z [command]/usr/bin/git config --local gc.auto 0
+build	UNKNOWN STEP	2026-12-30T16:07:13.1163661Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:13.1165550Z ##[group]Setting up auth
+build	UNKNOWN STEP	2026-12-30T16:07:13.1170522Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	UNKNOWN STEP	2026-12-30T16:07:13.1206408Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	UNKNOWN STEP	2026-12-30T16:07:13.1672213Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	UNKNOWN STEP	2026-12-30T16:07:13.1724972Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	UNKNOWN STEP	2026-12-30T16:07:13.1966907Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	UNKNOWN STEP	2026-12-30T16:07:13.2002650Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	UNKNOWN STEP	2026-12-30T16:07:13.2242531Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+build	UNKNOWN STEP	2026-12-30T16:07:13.2283521Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:13.2285850Z ##[group]Fetching the repository
+build	UNKNOWN STEP	2026-12-30T16:07:13.2293961Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f130dac8e871b8e9bd0095a127e0892d61f772f2:refs/remotes/origin/master
+build	UNKNOWN STEP	2026-12-30T16:07:16.8192956Z From https://github.com/appstorearbic-svg/yahia-ps4-homebrew
+build	UNKNOWN STEP	2026-12-30T16:07:16.8196299Z  * [new ref]         f130dac8e871b8e9bd0095a127e0892d61f772f2 -> origin/master
+build	UNKNOWN STEP	2026-12-30T16:07:16.8201611Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:16.8203467Z ##[group]Determining the checkout info
+build	UNKNOWN STEP	2026-12-30T16:07:16.8205624Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:16.8206860Z [command]/usr/bin/git sparse-checkout disable
+build	UNKNOWN STEP	2026-12-30T16:07:16.8249497Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+build	UNKNOWN STEP	2026-12-30T16:07:16.8282020Z ##[group]Checking out the ref
+build	UNKNOWN STEP	2026-12-30T16:07:16.8286092Z [command]/usr/bin/git checkout --progress --force -B master refs/remotes/origin/master
+build	UNKNOWN STEP	2026-12-30T16:07:17.6742367Z Reset branch 'master'
+build	UNKNOWN STEP	2026-12-30T16:07:17.6743112Z branch 'master' set up to track 'origin/master'.
+build	UNKNOWN STEP	2026-12-30T16:07:17.6805076Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:17.6881834Z [command]/usr/bin/git log -1 --format=%H
+build	UNKNOWN STEP	2026-12-30T16:07:17.6883989Z f130dac8e871b8e9bd0095a127e0892d61f772f2
+build	UNKNOWN STEP	2026-12-30T16:07:17.7099070Z ##[group]Run sudo apt-get update
+build	UNKNOWN STEP	2026-12-30T16:07:17.7099532Z ^[[36;1msudo apt-get update^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:17.7099922Z ^[[36;1msudo apt-get install -y clang lld make curl tar libssl3 libssl-dev^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:17.7101089Z ^[[36;1mcurl -L --fail --retry 3 -o /tmp/libssl1.1.deb https://deb.debian.org/debian/pool/main/o/openssl/libssl1.1_1.1.1w-0+deb11u1_amd64.deb^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:17.7101917Z ^[[36;1msudo dpkg -i /tmp/libssl1.1.deb^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:17.7102283Z ^[[36;1mecho "LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:17.7102662Z ^[[36;1mpython3 -m pip install pillow^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:17.7133727Z shell: /usr/bin/bash -e {0}
+build	UNKNOWN STEP	2026-12-30T16:07:17.7134041Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:17.7893136Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+build	UNKNOWN STEP	2026-12-30T16:07:17.8273180Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+build	UNKNOWN STEP	2026-12-30T16:07:17.8278062Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+build	UNKNOWN STEP	2026-12-30T16:07:17.8310966Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.8325252Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.8358734Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.8598094Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [234 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.8834738Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1094 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.8857081Z Get:16 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [247 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9132549Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [239 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9147159Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [822 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9294756Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [187 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9319903Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [793 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9322020Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [167 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9323729Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9325406Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9348774Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [874 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9432693Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [192 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9844466Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [633 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9878026Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [129 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9900797Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [692 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9939439Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [148 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9963186Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:17.9968773Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+build	UNKNOWN STEP	2026-12-30T16:07:21.3735052Z Fetched 6962 kB in 1s (12.0 MB/s)
+build	UNKNOWN STEP	2026-12-30T16:07:22.2237262Z Reading package lists...
+build	UNKNOWN STEP	2026-12-30T16:07:22.2597239Z Reading package lists...
+build	UNKNOWN STEP	2026-12-30T16:07:22.4654830Z Building dependency tree...
+build	UNKNOWN STEP	2026-12-30T16:07:22.4662570Z Reading state information...
+build	UNKNOWN STEP	2026-12-30T16:07:22.5094974Z make is already the newest version (4.4.1-3).
+build	UNKNOWN STEP	2026-12-30T16:07:22.5095540Z tar is already the newest version (1.35+dfsg-4ubuntu0.5).
+build	UNKNOWN STEP	2026-12-30T16:07:22.5096603Z libssl3t64 is already the newest version (3.5.5-1ubuntu3.8).
+build	UNKNOWN STEP	2026-12-30T16:07:22.5762678Z libssl-dev is already the newest version (3.5.5-1ubuntu3.8).
+build	UNKNOWN STEP	2026-12-30T16:07:22.5763380Z Solving dependencies...
+build	UNKNOWN STEP	2026-12-30T16:07:22.7044335Z The following additional packages will be installed:
+build	UNKNOWN STEP	2026-12-30T16:07:22.7057112Z   libcurl3t64-gnutls libcurl4t64
+build	UNKNOWN STEP	2026-12-30T16:07:22.7286853Z The following NEW packages will be installed:
+build	UNKNOWN STEP	2026-12-30T16:07:22.7299532Z   clang lld
+build	UNKNOWN STEP	2026-12-30T16:07:22.7305940Z The following packages will be upgraded:
+build	UNKNOWN STEP	2026-12-30T16:07:22.7317124Z   curl libcurl3t64-gnutls libcurl4t64
+build	UNKNOWN STEP	2026-12-30T16:07:22.7531152Z 3 upgraded, 2 newly installed, 0 to remove and 110 not upgraded.
+build	UNKNOWN STEP	2026-12-30T16:07:22.7531899Z Need to get 1135 kB of archives.
+build	UNKNOWN STEP	2026-12-30T16:07:22.7532502Z After this operation, 44.0 kB of additional disk space will be used.
+build	UNKNOWN STEP	2026-12-30T16:07:22.7533132Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+build	UNKNOWN STEP	2026-12-30T16:07:22.7733055Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 clang amd64 1:21.1.6-71 [3904 B]
+build	UNKNOWN STEP	2026-12-30T16:07:22.7748573Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 curl amd64 8.18.0-1ubuntu2.9 [273 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:22.7800904Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libcurl4t64 amd64 8.18.0-1ubuntu2.9 [432 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:22.7904402Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libcurl3t64-gnutls amd64 8.18.0-1ubuntu2.9 [423 kB]
+build	UNKNOWN STEP	2026-12-30T16:07:22.8026193Z Get:6 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 lld amd64 1:21.1.6-71 [3524 B]
+build	UNKNOWN STEP	2026-12-30T16:07:23.1204820Z Fetched 1135 kB in 0s (18.5 MB/s)
+build	UNKNOWN STEP	2026-12-30T16:07:23.1432943Z Selecting previously unselected package clang.
+build	UNKNOWN STEP	2026-12-30T16:07:23.1627079Z (Reading database ... 
+build	UNKNOWN STEP	2026-12-30T16:07:23.1628128Z (Reading database ... 5%
+build	UNKNOWN STEP	2026-12-30T16:07:23.1628654Z (Reading database ... 10%
+build	UNKNOWN STEP	2026-12-30T16:07:23.1629042Z (Reading database ... 15%
+build	UNKNOWN STEP	2026-12-30T16:07:23.1629312Z (Reading database ... 20%
+build	UNKNOWN STEP	2026-12-30T16:07:23.1629552Z (Reading database ... 25%
+build	UNKNOWN STEP	2026-12-30T16:07:23.1629942Z (Reading database ... 30%
+build	UNKNOWN STEP	2026-12-30T16:07:23.1630481Z (Reading database ... 35%
+build	UNKNOWN STEP	2026-12-30T16:07:23.1630854Z (Reading database ... 40%
+build	UNKNOWN STEP	2026-12-30T16:07:23.1631201Z (Reading database ... 45%
+build	UNKNOWN STEP	2026-12-30T16:07:23.1631430Z (Reading database ... 50%
+build	UNKNOWN STEP	2026-12-30T16:07:23.2684404Z (Reading database ... 55%
+build	UNKNOWN STEP	2026-12-30T16:07:23.3647469Z (Reading database ... 60%
+build	UNKNOWN STEP	2026-12-30T16:07:23.3911589Z (Reading database ... 65%
+build	UNKNOWN STEP	2026-12-30T16:07:23.4143652Z (Reading database ... 70%
+build	UNKNOWN STEP	2026-12-30T16:07:23.4417308Z (Reading database ... 75%
+build	UNKNOWN STEP	2026-12-30T16:07:23.5550742Z (Reading database ... 80%
+build	UNKNOWN STEP	2026-12-30T16:07:23.7174232Z (Reading database ... 85%
+build	UNKNOWN STEP	2026-12-30T16:07:23.9221292Z (Reading database ... 90%
+build	UNKNOWN STEP	2026-12-30T16:07:24.1170524Z (Reading database ... 95%
+build	UNKNOWN STEP	2026-12-30T16:07:24.1171144Z (Reading database ... 100%
+build	UNKNOWN STEP	2026-12-30T16:07:24.1171861Z (Reading database ... 214874 files and directories currently installed.)
+build	UNKNOWN STEP	2026-12-30T16:07:24.1217385Z Preparing to unpack .../clang_1%3a21.1.6-71_amd64v3.deb ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.1241982Z Unpacking clang (1:21.1.6-71) ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.1571375Z Preparing to unpack .../curl_8.18.0-1ubuntu2.9_amd64v3.deb ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.1596349Z Unpacking curl (8.18.0-1ubuntu2.9) over (8.18.0-1ubuntu2.8) ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.1988431Z Preparing to unpack .../libcurl4t64_8.18.0-1ubuntu2.9_amd64v3.deb ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.2028877Z Unpacking libcurl4t64:amd64 (8.18.0-1ubuntu2.9) over (8.18.0-1ubuntu2.8) ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.2398973Z Preparing to unpack .../libcurl3t64-gnutls_8.18.0-1ubuntu2.9_amd64v3.deb ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.2462712Z Unpacking libcurl3t64-gnutls:amd64 (8.18.0-1ubuntu2.9) over (8.18.0-1ubuntu2.8) ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.2713462Z Selecting previously unselected package lld:amd64.
+build	UNKNOWN STEP	2026-12-30T16:07:24.2841634Z Preparing to unpack .../lld_1%3a21.1.6-71_amd64v3.deb ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.2854515Z Unpacking lld:amd64 (1:21.1.6-71) ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.3216721Z Setting up libcurl4t64:amd64 (8.18.0-1ubuntu2.9) ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.3240234Z Setting up lld:amd64 (1:21.1.6-71) ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.3259773Z Setting up libcurl3t64-gnutls:amd64 (8.18.0-1ubuntu2.9) ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.3282106Z Setting up clang (1:21.1.6-71) ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.3517491Z Setting up curl (8.18.0-1ubuntu2.9) ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.3540641Z Processing triggers for man-db (2.13.1-1build1) ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.3562549Z Not building database; man-db/auto-update is not 'true'.
+build	UNKNOWN STEP	2026-12-30T16:07:24.3578937Z Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+build	UNKNOWN STEP	2026-12-30T16:07:24.9404285Z 
+build	UNKNOWN STEP	2026-12-30T16:07:24.9405159Z Running kernel seems to be up-to-date.
+build	UNKNOWN STEP	2026-12-30T16:07:24.9405421Z 
+build	UNKNOWN STEP	2026-12-30T16:07:24.9407654Z Restarting services...
+build	UNKNOWN STEP	2026-12-30T16:07:24.9649876Z  systemctl restart packagekit.service php8.5-fpm.service
+build	UNKNOWN STEP	2026-12-30T16:07:25.0839682Z 
+build	UNKNOWN STEP	2026-12-30T16:07:25.0840717Z Service restarts being deferred:
+build	UNKNOWN STEP	2026-12-30T16:07:25.0841423Z  systemctl restart hosted-compute-agent.service
+build	UNKNOWN STEP	2026-12-30T16:07:25.0841932Z 
+build	UNKNOWN STEP	2026-12-30T16:07:25.0842529Z No containers need to be restarted.
+build	UNKNOWN STEP	2026-12-30T16:07:25.0842897Z 
+build	UNKNOWN STEP	2026-12-30T16:07:25.0843173Z No user sessions are running outdated binaries.
+build	UNKNOWN STEP	2026-12-30T16:07:25.0843612Z 
+build	UNKNOWN STEP	2026-12-30T16:07:25.0844027Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+build	UNKNOWN STEP	2026-12-30T16:07:26.2273379Z   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+build	UNKNOWN STEP	2026-12-30T16:07:26.2274274Z                                  Dload  Upload  Total   Spent   Left   Speed
+build	UNKNOWN STEP	2026-12-30T16:07:26.2274949Z 
+build	UNKNOWN STEP	2026-12-30T16:07:26.2562586Z   0      0   0      0   0      0      0      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:26.2563111Z 100  1.49M 100  1.49M   0      0 51.40M      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:26.2563541Z 100  1.49M 100  1.49M   0      0 51.31M      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:26.2563964Z 100  1.49M 100  1.49M   0      0 51.26M      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:26.2843787Z Selecting previously unselected package libssl1.1:amd64.
+build	UNKNOWN STEP	2026-12-30T16:07:26.3709244Z (Reading database ... 214892 files and directories currently installed.)
+build	UNKNOWN STEP	2026-12-30T16:07:26.3758376Z Preparing to unpack /tmp/libssl1.1.deb ...
+build	UNKNOWN STEP	2026-12-30T16:07:26.3775350Z Unpacking libssl1.1:amd64 (1.1.1w-0+deb11u1) ...
+build	UNKNOWN STEP	2026-12-30T16:07:26.4475041Z Setting up libssl1.1:amd64 (1.1.1w-0+deb11u1) ...
+build	UNKNOWN STEP	2026-12-30T16:07:26.5366011Z Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+build	UNKNOWN STEP	2026-12-30T16:07:27.3383359Z Defaulting to user installation because normal site-packages is not writeable
+build	UNKNOWN STEP	2026-12-30T16:07:27.7775055Z Collecting pillow
+build	UNKNOWN STEP	2026-12-30T16:07:27.8159305Z   Downloading pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+build	UNKNOWN STEP	2026-12-30T16:07:27.8330840Z Downloading pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+build	UNKNOWN STEP	2026-12-30T16:07:27.9039378Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 142.4 MB/s eta 0:00:00
+build	UNKNOWN STEP	2026-12-30T16:07:28.3351651Z Installing collected packages: pillow
+build	UNKNOWN STEP	2026-12-30T16:07:28.6544886Z Successfully installed pillow-13.0.0
+build	UNKNOWN STEP	2026-12-30T16:07:28.8022432Z ##[group]Run mkdir -p tools
+build	UNKNOWN STEP	2026-12-30T16:07:28.8022803Z ^[[36;1mmkdir -p tools^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:28.8023556Z ^[[36;1mcurl -L --fail --retry 3 -o /tmp/oo.tar.gz https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:28.8024370Z ^[[36;1mtar -xzf /tmp/oo.tar.gz -C tools^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:28.8050070Z shell: /usr/bin/bash -e {0}
+build	UNKNOWN STEP	2026-12-30T16:07:28.8050607Z env:
+build	UNKNOWN STEP	2026-12-30T16:07:28.8050876Z   LD_LIBRARY_PATH: /usr/lib/x86_64-linux-gnu
+build	UNKNOWN STEP	2026-12-30T16:07:28.8051205Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:28.8165246Z   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+build	UNKNOWN STEP	2026-12-30T16:07:28.8165965Z                                  Dload  Upload  Total   Spent   Left   Speed
+build	UNKNOWN STEP	2026-12-30T16:07:28.8166300Z 
+build	UNKNOWN STEP	2026-12-30T16:07:29.3007998Z   0      0   0      0   0      0      0      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:29.3009333Z   0      0   0      0   0      0      0      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:29.3010094Z   0      0   0      0   0      0      0      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:29.3010883Z 
+build	UNKNOWN STEP	2026-12-30T16:07:29.6484774Z   0      0   0      0   0      0      0      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:29.6485387Z 100 151.3M 100 151.3M   0      0 181.8M      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:29.6485981Z 100 151.3M 100 151.3M   0      0 181.8M      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:29.6486595Z 100 151.3M 100 151.3M   0      0 181.8M      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:30.8218558Z ##[group]Run export OO_PS4_TOOLCHAIN="$GITHUB_WORKSPACE/tools/OpenOrbis/PS4Toolchain"
+build	UNKNOWN STEP	2026-12-30T16:07:30.8219180Z ^[[36;1mexport OO_PS4_TOOLCHAIN="$GITHUB_WORKSPACE/tools/OpenOrbis/PS4Toolchain"^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:30.8219649Z ^[[36;1mexport DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:30.8220010Z ^[[36;1mcd src/gtxmod-menu && make clean && make -j2^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:30.8220522Z ^[[36;1mmkdir -p "$GITHUB_WORKSPACE/finish"^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:30.8221000Z ^[[36;1mcp -f IV0000-YAHI00004_00-GTXMODMENU000001.pkg "$GITHUB_WORKSPACE/finish/GTXMOD-Menu.pkg"^[[0m
+build	UNKNOWN STEP	2026-12-30T16:07:30.8242925Z shell: /usr/bin/bash -e {0}
+build	UNKNOWN STEP	2026-12-30T16:07:30.8243191Z env:
+build	UNKNOWN STEP	2026-12-30T16:07:30.8243416Z   LD_LIBRARY_PATH: /usr/lib/x86_64-linux-gnu
+build	UNKNOWN STEP	2026-12-30T16:07:30.8243695Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:30.8492787Z rm -f IV0000-YAHI00004_00-GTXMODMENU000001.pkg pkg.gp4 eboot.bin sce_sys/param.sfo build/*.elf build/*.o
+build	UNKNOWN STEP	2026-12-30T16:07:30.8536994Z mkdir -p build
+build	UNKNOWN STEP	2026-12-30T16:07:30.8538717Z cp ../gtxmod-mod-installer/installer/graphics.cpp source/graphics.cpp
+build	UNKNOWN STEP	2026-12-30T16:07:30.8550976Z curl -L --fail --retry 3 -o source/font8x8_basic.h https://raw.githubusercontent.com/dhepper/font8x8/master/font8x8_basic.h
+build	UNKNOWN STEP	2026-12-30T16:07:30.8560380Z cp ../gtxmod-mod-installer/installer/graphics.h source/graphics.h
+build	UNKNOWN STEP	2026-12-30T16:07:30.8570727Z mkdir -p sce_sys
+build	UNKNOWN STEP	2026-12-30T16:07:30.8593520Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core sfo_new sce_sys/param.sfo
+build	UNKNOWN STEP	2026-12-30T16:07:30.8598014Z   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+build	UNKNOWN STEP	2026-12-30T16:07:30.8598958Z                                  Dload  Upload  Total   Spent   Left   Speed
+build	UNKNOWN STEP	2026-12-30T16:07:30.8599540Z 
+build	UNKNOWN STEP	2026-12-30T16:07:30.9640021Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core sfo_setentry sce_sys/param.sfo APP_TYPE --type Integer --maxsize 4 --value 1
+build	UNKNOWN STEP	2026-12-30T16:07:30.9757565Z   0      0   0      0   0      0      0      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:30.9784184Z 100   9596 100   9596   0      0  82717      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:30.9801292Z 100   9596 100   9596   0      0  82537      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:30.9801851Z mkdir -p sce_module
+build	UNKNOWN STEP	2026-12-30T16:07:30.9819910Z cp ../gtxmod-mod-installer/sce_module/libc.prx sce_module/libc.prx
+build	UNKNOWN STEP	2026-12-30T16:07:30.9831045Z 100   9596 100   9596   0      0  82514      0                              0
+build	UNKNOWN STEP	2026-12-30T16:07:30.9858828Z mkdir -p sce_module
+build	UNKNOWN STEP	2026-12-30T16:07:30.9884213Z cp ../gtxmod-mod-installer/sce_module/libSceFios2.prx sce_module/libSceFios2.prx
+build	UNKNOWN STEP	2026-12-30T16:07:30.9901388Z clang++ -Wno-c++11-narrowing --target=x86_64-pc-freebsd12-elf -D_GNU_SOURCE -O2 -fPIC -funwind-tables -c -isysroot /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain -isystem /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/include -std=c++11 -isystem /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/include/c++/v1 -I/home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/samples/_common -Isource -o build/graphics.o source/graphics.cpp
+build	UNKNOWN STEP	2026-12-30T16:07:31.0256226Z APP_TYPE : Integer(4/4) = 0x00000001
+build	UNKNOWN STEP	2026-12-30T16:07:31.0279830Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core sfo_setentry sce_sys/param.sfo APP_VER --type Utf8 --maxsize 8 --value '01.00'
+build	UNKNOWN STEP	2026-12-30T16:07:31.0826060Z APP_VER : Utf8(6/8) = 01.00
+build	UNKNOWN STEP	2026-12-30T16:07:31.0846060Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core sfo_setentry sce_sys/param.sfo ATTRIBUTE --type Integer --maxsize 4 --value 0
+build	UNKNOWN STEP	2026-12-30T16:07:31.1473165Z ATTRIBUTE : Integer(4/4) = 0x00000000
+build	UNKNOWN STEP	2026-12-30T16:07:31.1496718Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core sfo_setentry sce_sys/param.sfo CATEGORY --type Utf8 --maxsize 4 --value 'gd'
+build	UNKNOWN STEP	2026-12-30T16:07:31.2027787Z CATEGORY : Utf8(3/4) = gd
+build	UNKNOWN STEP	2026-12-30T16:07:31.2049346Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core sfo_setentry sce_sys/param.sfo CONTENT_ID --type Utf8 --maxsize 48 --value 'IV0000-YAHI00004_00-GTXMODMENU000001'
+build	UNKNOWN STEP	2026-12-30T16:07:31.2590588Z CONTENT_ID : Utf8(37/48) = IV0000-YAHI00004_00-GTXMODMENU000001
+build	UNKNOWN STEP	2026-12-30T16:07:31.2610520Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core sfo_setentry sce_sys/param.sfo DOWNLOAD_DATA_SIZE --type Integer --maxsize 4 --value 0
+build	UNKNOWN STEP	2026-12-30T16:07:31.3209260Z DOWNLOAD_DATA_SIZE : Integer(4/4) = 0x00000000
+build	UNKNOWN STEP	2026-12-30T16:07:31.3229764Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core sfo_setentry sce_sys/param.sfo SYSTEM_VER --type Integer --maxsize 4 --value 0
+build	UNKNOWN STEP	2026-12-30T16:07:31.3781821Z SYSTEM_VER : Integer(4/4) = 0x00000000
+build	UNKNOWN STEP	2026-12-30T16:07:31.3803508Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core sfo_setentry sce_sys/param.sfo TITLE --type Utf8 --maxsize 128 --value 'YAHIA2005'
+build	UNKNOWN STEP	2026-12-30T16:07:31.4453037Z TITLE : Utf8(10/128) = YAHIA2005
+build	UNKNOWN STEP	2026-12-30T16:07:31.4473482Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core sfo_setentry sce_sys/param.sfo TITLE_ID --type Utf8 --maxsize 12 --value 'YAHI00004'
+build	UNKNOWN STEP	2026-12-30T16:07:31.4991684Z TITLE_ID : Utf8(10/12) = YAHI00004
+build	UNKNOWN STEP	2026-12-30T16:07:31.5011978Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core sfo_setentry sce_sys/param.sfo VERSION --type Utf8 --maxsize 8 --value '01.00'
+build	UNKNOWN STEP	2026-12-30T16:07:31.5512036Z VERSION : Utf8(6/8) = 01.00
+build	UNKNOWN STEP	2026-12-30T16:07:31.5534887Z clang++ -Wno-c++11-narrowing --target=x86_64-pc-freebsd12-elf -D_GNU_SOURCE -O2 -fPIC -funwind-tables -c -isysroot /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain -isystem /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/include -std=c++11 -isystem /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/include/c++/v1 -I/home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/samples/_common -Isource -o build/main.o source/main.cpp
+build	UNKNOWN STEP	2026-12-30T16:07:34.7854944Z ld.lld build/*.o -o build/menu.elf -m elf_x86_64 -pie --script /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/link.x --eh-frame-hdr -L/home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/lib -lc -lkernel -lc++ -lSceVideoOut -lScePad -lSceUserService -lSceSysmodule /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/lib/crt1.o
+build	UNKNOWN STEP	2026-12-30T16:07:35.0103810Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/create-fself -in=build/menu.elf -out=build/menu.oelf --eboot "eboot.bin" --paid 0x3800000000000011
+build	UNKNOWN STEP	2026-12-30T16:07:35.0611155Z python3 ../../tools/create_gp4_from_tree.py pkg.gp4 IV0000-YAHI00004_00-GTXMODMENU000001
+build	UNKNOWN STEP	2026-12-30T16:07:35.0849546Z Generated pkg.gp4 with 6 files
+build	UNKNOWN STEP	2026-12-30T16:07:35.0891327Z python3 ../../tools/fix_gp4_dirs.py pkg.gp4
+build	UNKNOWN STEP	2026-12-30T16:07:35.1122300Z /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew/tools/OpenOrbis/PS4Toolchain/bin/linux/PkgTool.Core pkg_build pkg.gp4 .
+build	UNKNOWN STEP	2026-12-30T16:07:35.2313107Z Preparing inner PFS...
+build	UNKNOWN STEP	2026-12-30T16:07:35.2385095Z  [innerpfs] Setting up filesystem structure...
+build	UNKNOWN STEP	2026-12-30T16:07:35.2501727Z  [innerpfs] Creating inodes (4 dirs and 5 files)...
+build	UNKNOWN STEP	2026-12-30T16:07:35.2579312Z  [innerpfs] Calculating data block layout...
+build	UNKNOWN STEP	2026-12-30T16:07:35.2633799Z Preparing outer PFS...
+build	UNKNOWN STEP	2026-12-30T16:07:35.2637555Z  [outerpfs] Setting up filesystem structure...
+build	UNKNOWN STEP	2026-12-30T16:07:35.2642338Z  [outerpfs] Creating inodes (0 dirs and 1 files)...
+build	UNKNOWN STEP	2026-12-30T16:07:35.2643380Z  [outerpfs] Calculating data block layout...
+build	UNKNOWN STEP	2026-12-30T16:07:35.2660223Z Preparing PKG header and body...
+build	UNKNOWN STEP	2026-12-30T16:07:35.3141008Z  [outerpfs] Writing data...
+build	UNKNOWN STEP	2026-12-30T16:07:35.3214878Z  [innerpfs] Writing data...
+build	UNKNOWN STEP	2026-12-30T16:07:35.3288669Z  [outerpfs] Signing in parallel...
+build	UNKNOWN STEP	2026-12-30T16:07:35.3551108Z  [outerpfs] Encrypting in parallel...
+build	UNKNOWN STEP	2026-12-30T16:07:35.4219176Z Calculating PlayGo digests in parallel...
+build	UNKNOWN STEP	2026-12-30T16:07:35.4426795Z Calculating SHA256 of finished outer PFS...
+build	UNKNOWN STEP	2026-12-30T16:07:35.4758070Z ##[group]Run actions/upload-artifact@v4
+build	UNKNOWN STEP	2026-12-30T16:07:35.4758362Z with:
+build	UNKNOWN STEP	2026-12-30T16:07:35.4758587Z   name: GTXMOD-Menu-PS4
+build	UNKNOWN STEP	2026-12-30T16:07:35.4758826Z   path: finish/GTXMOD-Menu.pkg
+build	UNKNOWN STEP	2026-12-30T16:07:35.4759073Z   if-no-files-found: error
+build	UNKNOWN STEP	2026-12-30T16:07:35.4759307Z   retention-days: 30
+build	UNKNOWN STEP	2026-12-30T16:07:35.4759533Z   compression-level: 6
+build	UNKNOWN STEP	2026-12-30T16:07:35.4759754Z   overwrite: false
+build	UNKNOWN STEP	2026-12-30T16:07:35.4759970Z   include-hidden-files: false
+build	UNKNOWN STEP	2026-12-30T16:07:35.4760206Z env:
+build	UNKNOWN STEP	2026-12-30T16:07:35.4760727Z   LD_LIBRARY_PATH: /usr/lib/x86_64-linux-gnu
+build	UNKNOWN STEP	2026-12-30T16:07:35.4760997Z ##[endgroup]
+build	UNKNOWN STEP	2026-12-30T16:07:35.6412734Z (node:2867) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+build	UNKNOWN STEP	2026-12-30T16:07:35.6413403Z (Use `node --trace-deprecation ...` to show where the warning was created)
+build	UNKNOWN STEP	2026-12-30T16:07:35.6458717Z With the provided path, there will be 1 file uploaded
+build	UNKNOWN STEP	2026-12-30T16:07:35.6475607Z Artifact name is valid!
+build	UNKNOWN STEP	2026-12-30T16:07:35.6478860Z Root directory input is valid!
+build	UNKNOWN STEP	2026-12-30T16:07:35.9731982Z Beginning upload of artifact content to blob storage
+build	UNKNOWN STEP	2026-12-30T16:07:36.1770793Z (node:2867) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+build	UNKNOWN STEP	2026-12-30T16:07:36.8739974Z Uploaded bytes 6029675
+build	UNKNOWN STEP	2026-12-30T16:07:36.9327134Z Finished uploading artifact content to blob storage!
+build	UNKNOWN STEP	2026-12-30T16:07:36.9328189Z SHA256 digest of uploaded artifact zip is 20f6e60901041b220dd1b9e7d3063064208593419c62da1f2ae5775e7690b95a
+build	UNKNOWN STEP	2026-12-30T16:07:36.9330470Z Finalizing artifact upload
+build	UNKNOWN STEP	2026-12-30T16:07:37.2980930Z Artifact GTXMOD-Menu-PS4.zip successfully finalized. Artifact ID 18255393038
+build	UNKNOWN STEP	2026-12-30T16:07:37.2982174Z Artifact GTXMOD-Menu-PS4 has been successfully uploaded! Final size is 6029675 bytes. Artifact ID is 18255393038
+build	UNKNOWN STEP	2026-12-30T16:07:37.2990502Z Artifact download URL: https://github.com/appstorearbic-svg/yahia-ps4-homebrew/actions/runs/52787886925/artifacts/18255393038
+build	UNKNOWN STEP	2026-12-30T16:07:37.3197044Z Post job cleanup.
+build	UNKNOWN STEP	2026-12-30T16:07:37.4095859Z [command]/usr/bin/git version
+build	UNKNOWN STEP	2026-12-30T16:07:37.4145758Z git version 2.56.1
+build	UNKNOWN STEP	2026-12-30T16:07:37.4193877Z Temporarily overriding HOME='/home/runner/work/_temp/3cbfaf51-f229-4a4e-96b0-3bef2fd4c9f2' before making global git config changes
+build	UNKNOWN STEP	2026-12-30T16:07:37.4195314Z Adding repository directory to the temporary git global config as a safe directory
+build	UNKNOWN STEP	2026-12-30T16:07:37.4200942Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/yahia-ps4-homebrew/yahia-ps4-homebrew
+build	UNKNOWN STEP	2026-12-30T16:07:37.4246115Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+build	UNKNOWN STEP	2026-12-30T16:07:37.4285470Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+build	UNKNOWN STEP	2026-12-30T16:07:37.4588177Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+build	UNKNOWN STEP	2026-12-30T16:07:37.4622177Z http.https://github.com/.extraheader
+build	UNKNOWN STEP	2026-12-30T16:07:37.4637077Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+build	UNKNOWN STEP	2026-12-30T16:07:37.4683593Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+build	UNKNOWN STEP	2026-12-30T16:07:37.4988023Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+build	UNKNOWN STEP	2026-12-30T16:07:37.5027933Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+build	UNKNOWN STEP	2026-12-30T16:07:37.5455203Z Cleaning up orphan processes
+build	UNKNOWN STEP	2026-12-30T16:07:37.5896114Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
