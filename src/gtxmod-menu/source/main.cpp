@@ -18,7 +18,7 @@ std::stringstream debugLogStream;
 #include <orbis/Sysmodule.h>
 static FILE* g_boot=0;
 static void trace(const char* s){if(!g_boot){mkdir("/data/GTXMOD",0777);g_boot=fopen("/data/GTXMOD/menu-boot.log","w");}if(g_boot){fprintf(g_boot,"%s\n",s);fflush(g_boot);}}
-#define APP_VERSION "01.11"
+#define APP_VERSION "01.12"
 #define SCREEN_W 1920
 #define SCREEN_H 1080
 #define VER_MAX 57
@@ -134,7 +134,7 @@ static void frameRect(int x,int y,int w,int h,int t,const Color&c){rect(x,y,w,t,
 static void text(const char*s,int x,int y,int sc,const Color&c){for(;*s;++s,x+=8*sc){unsigned char ch=(unsigned char)*s;if(ch<32||ch>126)continue;const char*g=font8x8_basic[ch];for(int r=0;r<8;++r)for(int b=0;b<8;++b)if(g[r]&(1<<b))rect(x+b*sc,y+r*sc,sc,sc,c);}}
 static void textC(const char*s,int cx,int y,int sc,const Color&c){text(s,cx-(int)strlen(s)*4*sc,y,sc,c);}
 static void sq(int x,int y,int s,const Color&c){rect(x,y,s,2,c);rect(x,y+s-2,s,2,c);rect(x,y,2,s,c);rect(x+s-2,y,2,s,c);}
-static void beachHint(int cx,int y,int sc,const Color&c){const char*m=" + -->      L1 + ";int ss=6*sc,tw=ss*2+(int)strlen(m)*8*sc,x=cx-tw/2;sq(x,y+sc,ss,c);text(m,x+ss,y,sc,c);sq(x+ss+(int)strlen(m)*8*sc,y+sc,ss,c);}
+static void beachHint(int cx,int y,int sc,const Color&c){const char*m=" + <--      L1 + ";int ss=6*sc,tw=ss*2+(int)strlen(m)*8*sc,x=cx-tw/2;sq(x,y+sc,ss,c);text(m,x+ss,y,sc,c);sq(x+ss+(int)strlen(m)*8*sc,y+sc,ss,c);}
 static void button(int x,int y,int w,int h,const char*label,int sc,bool sel,bool ready){Color bg=sel?C_SEL:(ready?C_PANEL:C_PANEL2);Color br=sel?C_AMBER:C_BORDER;Color fg=ready?(sel?C_WHITE:C_GREEN):C_DIM;
 if(g_deleteMode){br=C_RED;if(ready&&sel)fg=C_WHITE;else if(ready)fg=C_RED;else fg=C_DIM;}
 rect(x,y,w,h,bg);frameRect(x,y,w,h,sel?4:2,br);textC(label,x+w/2,y+h/2-4*sc,sc,fg);}
