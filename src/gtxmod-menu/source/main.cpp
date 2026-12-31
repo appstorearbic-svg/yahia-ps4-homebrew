@@ -14,11 +14,12 @@
 #include <orbis/UserService.h>
 #include "graphics.h"
 #include "font8x8_basic.h"
+#include "telegram_image.h"
 std::stringstream debugLogStream;
 #include <orbis/Sysmodule.h>
 static FILE* g_boot=0;
 static void trace(const char* s){if(!g_boot){mkdir("/data/GTXMOD",0777);g_boot=fopen("/data/GTXMOD/menu-boot.log","w");}if(g_boot){fprintf(g_boot,"%s\n",s);fflush(g_boot);}}
-#define APP_VERSION "01.13"
+#define APP_VERSION "01.14"
 #define SCREEN_W 1920
 #define SCREEN_H 1080
 #define VER_MAX 57
@@ -37,6 +38,10 @@ static int g_screen=0,g_verIdx=0,g_reg=0,g_menuIdx=0,g_detailSel=0;
 static bool g_resultOk=false;
 static std::string g_resultDetail;
 static bool g_deleteMode=false;
+static int g_selVer=VER_MAX;
+static int g_cellIdx=0;
+struct VCell{int x,y,ver,kind;};
+static std::vector<VCell> g_cells;
 static bool readFile(const std::string&p,std::string&out,size_t max){FILE*f=fopen(p.c_str(),"rb");if(!f)return false;out.clear();char b[8192];bool ok=true;for(;;){size_t n=fread(b,1,sizeof(b),f);if(n){if(out.size()+n>max){ok=false;break;}out.append(b,n);}if(n<sizeof(b)){if(ferror(f))ok=false;break;}}fclose(f);return ok;}
 static std::string trimLine(std::string s){while(!s.empty()&&(s[s.size()-1]=='\r'||s[s.size()-1]==' '||s[s.size()-1]=='\t'))s.erase(s.size()-1);size_t p=s.find_first_not_of(" \t");if(p==std::string::npos)return std::string();return s.substr(p);}
 static bool atomicWrite(const std::string&path,const std::string&data){std::string tmp=path+".gtxmenu.tmp";unlink(tmp.c_str());int fd=open(tmp.c_str(),O_WRONLY|O_CREAT|O_TRUNC,0666);if(fd<0)return false;size_t off=0;bool ok=true;while(off<data.size()){ssize_t n=write(fd,data.data()+off,data.size()-off);if(n<0&&errno==EINTR)continue;if(n<=0){ok=false;break;}off+=(size_t)n;}if(ok)if(fsync(fd)<0)ok=false;if(close(fd)<0)ok=false;if(ok)if(rename(tmp.c_str(),path.c_str())<0)ok=false;if(!ok)unlink(tmp.c_str());return ok;}
@@ -127,7 +132,7 @@ else detail+="\nINI: "+section+" LINE NOT FOUND";
 if(!any){detail="NO MENU INSTALLED FOR THIS SELECTION.";return false;}
 return true;}
 static Scene2D*g_scene;
-enum Screen{SCR_VERSIONS=0,SCR_MENU,SCR_REGION,SCR_DETAIL,SCR_RESULT};
+enum Screen{SCR_VERSIONS=0,SCR_MENU,SCR_REGION,SCR_DETAIL,SCR_RESULT,SCR_TELE};
 static Color C_BG={10,14,22},C_PANEL={22,30,46},C_PANEL2={16,22,34},C_SEL={36,52,82},C_GREEN={34,197,94},C_DIM={110,124,146},C_WHITE={238,242,247},C_AMBER={245,158,11},C_RED={239,68,68},C_BORDER={52,68,100};
 static void rect(int x,int y,int w,int h,const Color&c){if(x<0){w+=x;x=0;}if(y<0){h+=y;y=0;}if(x+w>SCREEN_W)w=SCREEN_W-x;if(y+h>SCREEN_H)h=SCREEN_H-y;if(w>0&&h>0)g_scene->DrawRectangle(x,y,w,h,c);}
 static void frameRect(int x,int y,int w,int h,int t,const Color&c){rect(x,y,w,t,c);rect(x,y+h-t,w,t,c);rect(x,y,t,h,c);rect(x+w-t,y,t,h,c);}
@@ -175,24 +180,17 @@ for(int i=0;i<8;++i)if((f+i*13)%44<22)rect(1560+rnd(i+200,90),930+rnd(i+260,26),
 static void header(const char*sub){bgScene();rect(0,0,SCREEN_W,6,g_deleteMode?C_RED:C_GREEN);textC(g_deleteMode?"DELETE MODE":"GTXMOD MENU",SCREEN_W/2,40,6,g_deleteMode?C_RED:C_GREEN);textC(sub,SCREEN_W/2,116,3,C_WHITE);char vb[32];snprintf(vb,sizeof(vb),"v%s",APP_VERSION);text(vb,SCREEN_W-(int)strlen(vb)*16-30,24,2,C_DIM);}
 static void footer(const char*s){textC(s,SCREEN_W/2,1020,2,C_DIM);}
 static const char* dispVer(int v){static char b[16];if(v==45)return "1.00";if(v==44)return "1.05";snprintf(b,sizeof(b),"1.%d",v);return b;}
-static void drawVersions(){header(g_deleteMode?"SELECT VERSION TO DELETE":"GTA V MOD MENU INSTALLER - GOLDHEN");int ready=0;for(int i=0;i<VER_COUNT;++i)if(verReady(VER_MAX-i))++ready;
-char line[96];snprintf(line,sizeof(line),"SELECT GAME VERSION   (READY: %d/%d)",ready,VER_COUNT);textC(line,SCREEN_W/2,180,3,C_WHITE);
-const int bw=300,bh=104,gx=40,gy=26,x0=(SCREEN_W-(5*bw+4*gx))/2,y0=250;
-int cells=g_deleteMode?VER_COUNT:VER_COUNT+1;
-for(int i=0;i<cells;++i){int x=x0+(i%5)*(bw+gx),y=y0+(i/5)*(bh+gy);
-if(i==VER_COUNT){rect(x,y,bw,bh,i==g_verIdx?C_SEL:C_PANEL2);frameRect(x,y,bw,bh,i==g_verIdx?4:2,C_RED);textC("DELETE",x+bw/2,y+bh/2-16,4,i==g_verIdx?C_WHITE:C_RED);}
-else{char lb[16];int vv=VER_MAX-i;if(vv==45)strcpy(lb,"1.00");else if(vv==44)strcpy(lb,"1.05");else snprintf(lb,sizeof(lb),"1.%d",vv);button(x,y,bw,bh,lb,4,i==g_verIdx,verReady(vv));}}
-footer(g_deleteMode?"DPAD: MOVE    X: DELETE    O: EXIT DELETE":"DPAD: MOVE    X: SELECT");}
-static void drawMenu(){int ver=VER_MAX-g_verIdx;char t[64];snprintf(t,sizeof(t),"%s %s - SELECT MOD MENU",g_deleteMode?"DELETE":"VERSION",dispVer(ver));header(t);
+static void buildCells(){g_cells.clear();int bw=300,bh=104,gx=40,gy=26,x0=(SCREEN_W-(5*bw+4*gx))/2,y0=250;auto add=[&](int col,int row,int ver,int kind){VCell c;c.x=x0+col*(bw+gx);c.y=y0+row*(bh+gy);c.ver=ver;c.kind=kind;g_cells.push_back(c);};int seq[]={57,56,55,54,53,52,51,50,49,48,47,46,45,44};for(int i=0;i<14;++i)add(i%5,i/5,seq[i],0);if(!g_deleteMode){add(2,3,-1,1);add(4,3,0,2);}if(g_cellIdx>=(int)g_cells.size())g_cellIdx=0;}
+static int iabs(int x){return x<0?-x:x;}
+static void moveCell(int dx,int dy){if(g_cells.empty())return;int bx=g_cells[g_cellIdx].x,by=g_cells[g_cellIdx].y;int best=-1,bestScore=1000000000;for(int i=0;i<(int)g_cells.size();++i){if(i==g_cellIdx)continue;int ddx=g_cells[i].x-bx,ddy=g_cells[i].y-by;if(dx>0&&ddx<=0)continue;if(dx<0&&ddx>=0)continue;if(dy>0&&ddy<=0)continue;if(dy<0&&ddy>=0)continue;int score=(dx?iabs(ddy)*1000+iabs(ddx):iabs(ddx)*1000+iabs(ddy));if(score<bestScore){bestScore=score;best=i;}}if(best>=0)g_cellIdx=best;}
+static void drawVersions(){buildCells();header(g_deleteMode?"SELECT VERSION TO DELETE":"GTA V MOD MENU INSTALLER - GOLDHEN");int ready=0;for(size_t i=0;i<g_cells.size();++i)if(g_cells[i].kind==0&&verReady(g_cells[i].ver))++ready;char line[96];snprintf(line,sizeof(line),"SELECT GAME VERSION   (READY: %d/%d)",ready,14);textC(line,SCREEN_W/2,180,3,C_WHITE);const int bw=300,bh=104;for(int i=0;i<(int)g_cells.size();++i){VCell&c=g_cells[i];bool sel=(i==g_cellIdx);if(c.kind==0){char lb[16];snprintf(lb,sizeof(lb),"%s",dispVer(c.ver));button(c.x,c.y,bw,bh,lb,4,sel,verReady(c.ver));}else if(c.kind==1){rect(c.x,c.y,bw,bh,sel?C_SEL:Color{12,28,48});frameRect(c.x,c.y,bw,bh,sel?4:2,sel?C_AMBER:Color{33,150,243});textC("TELEGRAM",c.x+bw/2,c.y+bh/2-16,4,Color{33,150,243});}else{rect(c.x,c.y,bw,bh,sel?C_SEL:C_PANEL2);frameRect(c.x,c.y,bw,bh,sel?4:2,sel?C_AMBER:C_RED);textC("DELETE",c.x+bw/2,c.y+bh/2-16,4,sel?C_WHITE:C_RED);}}footer(g_deleteMode?"DPAD: MOVE    X: DELETE    O: EXIT DELETE":"DPAD: MOVE    X: SELECT");}
+static void drawMenu(){int ver=g_selVer;char t[64];snprintf(t,sizeof(t),"%s %s - SELECT MOD MENU",g_deleteMode?"DELETE":"VERSION",dispVer(ver));header(t);
 int n=(int)g_menus.size();
 for(int i=0;i<n;++i){int x=(SCREEN_W-760)/2,y=300+i*180;bool rdy=entryFor(ver,g_menus[i],0)!=NULL||entryFor(ver,g_menus[i],1)!=NULL;
 button(x,y,760,140,g_menus[i].c_str(),5,i==g_menuIdx,rdy);}
 footer("UP/DOWN: MOVE    X: SELECT    O: BACK");}
-static void drawRegion(){int ver=VER_MAX-g_verIdx;const char*mn=g_menuIdx<(int)g_menus.size()?g_menus[g_menuIdx].c_str():"";char t[64];snprintf(t,sizeof(t),"%s %s %s",g_deleteMode?"DELETE":"VERSION",dispVer(ver),mn);header(t);
-for(int i=0;i<2;++i){int x=(SCREEN_W-760)/2,y=340+i*190;bool rdy=entryFor(ver,g_menus[g_menuIdx],i)!=NULL;char lb[64];snprintf(lb,sizeof(lb),"%s - %s",REG_ID[i],REG_NAME[i]);
-button(x,y,760,150,lb,4,i==g_reg,rdy);textC(rdy?(g_deleteMode?"INSTALLED":"MENU READY"):"NOT INSTALLED",x+380,y+108,2,rdy?C_GREEN:C_DIM);}
-footer("UP/DOWN: MOVE    X: SELECT    O: BACK");}
-static void drawDetail(){int ver=VER_MAX-g_verIdx;const Entry*en=entryFor(ver,g_menus[g_menuIdx],g_reg);const char*f=en?en->file.c_str():NULL;char t[80];snprintf(t,sizeof(t),"%s %s %s - %s",g_deleteMode?"DELETE":"VERSION",dispVer(ver),g_menus[g_menuIdx].c_str(),REG_NAME[g_reg]);header(t);
+static void drawRegion(){int ver=g_selVer;const char*mn=g_menuIdx<(int)g_menus.size()?g_menus[g_menuIdx].c_str():"";char t[64];snprintf(t,sizeof(t),"%s %s %s",g_deleteMode?"DELETE":"VERSION",dispVer(ver),mn);header(t);if(ver==45||ver==44){int i=(ver==45?0:1);int x=(SCREEN_W-760)/2,y=400;bool rdy=entryFor(ver,g_menus[g_menuIdx],i)!=NULL;char lb[64];snprintf(lb,sizeof(lb),"%s - %s",REG_ID[i],REG_NAME[i]);button(x,y,760,150,lb,4,true,rdy);textC(rdy?(g_deleteMode?"INSTALLED":"MENU READY"):"NOT INSTALLED",x+380,y+108,2,rdy?C_GREEN:C_DIM);}else{for(int i=0;i<2;++i){int x=(SCREEN_W-760)/2,y=340+i*190;bool rdy=entryFor(ver,g_menus[g_menuIdx],i)!=NULL;char lb[64];snprintf(lb,sizeof(lb),"%s - %s",REG_ID[i],REG_NAME[i]);button(x,y,760,150,lb,4,i==g_reg,rdy);textC(rdy?(g_deleteMode?"INSTALLED":"MENU READY"):"NOT INSTALLED",x+380,y+108,2,rdy?C_GREEN:C_DIM);}}footer("UP/DOWN: MOVE    X: SELECT    O: BACK");}
+static void drawDetail(){int ver=g_selVer;const Entry*en=entryFor(ver,g_menus[g_menuIdx],g_reg);const char*f=en?en->file.c_str():NULL;char t[80];snprintf(t,sizeof(t),"%s %s %s - %s",g_deleteMode?"DELETE":"VERSION",dispVer(ver),g_menus[g_menuIdx].c_str(),REG_NAME[g_reg]);header(t);
 int px=(SCREEN_W-1240)/2,py=260;rect(px,py,1240,400,C_PANEL);frameRect(px,py,1240,400,2,g_deleteMode?C_RED:C_BORDER);
 if(!g_deleteMode){textC("TO OPEN THE MENU, PRESS",SCREEN_W/2,py+80,3,C_WHITE);if(g_menuIdx<(int)g_menus.size()&&g_menus[g_menuIdx]=="Beach"){beachHint(SCREEN_W/2,py+160,5,C_GREEN);}else{const char*hint=(g_menuIdx<(int)g_menus.size()&&(g_menus[g_menuIdx].find("Oxagon")!=std::string::npos||g_menus[g_menuIdx].find("Scorpion")!=std::string::npos))?"X + <--   OR   X + LEFT":"R1 + <--   OR   R1 + LEFT";textC(hint,SCREEN_W/2,py+160,5,C_GREEN);}}
 else{textC("THIS WILL REMOVE THE MENU FROM YOUR PS4",SCREEN_W/2,py+80,3,C_WHITE);textC("ARE YOU SURE?",SCREEN_W/2,py+160,5,C_RED);}
@@ -200,6 +198,7 @@ textC(f?(g_deleteMode?"MENU FOUND - PRESS DELETE":"MENU FILE READY - PRESS INSTA
 button(SCREEN_W/2-330,740,300,110,g_deleteMode?"DELETE":"INSTALL",4,g_detailSel==0,f!=NULL);
 button(SCREEN_W/2+30,740,300,110,"BACK",4,g_detailSel==1,true);
 footer("LEFT/RIGHT: MOVE    X: SELECT    O: BACK");}
+static void drawTelegram(){rect(0,0,SCREEN_W,SCREEN_H,C_BG);g_scene->DrawRGBA(TELEGRAM_PIXELS,TELEGRAM_W,TELEGRAM_H,0,0,SCREEN_W,SCREEN_H);textC("TELEGRAM",SCREEN_W/2,40,6,Color{33,150,243});footer("O: BACK");}
 static void drawResult(){header(g_deleteMode?"DELETE RESULT":"INSTALL RESULT");textC(g_resultOk?(g_deleteMode?"DELETE COMPLETE":"INSTALL COMPLETE"):(g_deleteMode?"DELETE FAILED":"INSTALL FAILED"),SCREEN_W/2,300,5,g_resultOk?C_GREEN:C_RED);
 int y=430;size_t p=0;
 while(p<=g_resultDetail.size()){size_t e=g_resultDetail.find('\n',p);std::string ln=g_resultDetail.substr(p,e==std::string::npos?std::string::npos:e-p);
@@ -207,7 +206,7 @@ if(!ln.empty())textC(ln.c_str(),SCREEN_W/2,y,3,C_WHITE);y+=48;if(e==std::string:
 footer("X / O: BACK");}
 static void doInstall(){rect(0,0,SCREEN_W,SCREEN_H,C_BG);textC(g_deleteMode?"DELETING...":"INSTALLING...",SCREEN_W/2,500,5,g_deleteMode?C_RED:C_AMBER);
 g_scene->SubmitFlip(900000);g_scene->FrameWait(900000);g_scene->FrameBufferSwap();
-g_resultOk=g_deleteMode?deleteMenu(VER_MAX-g_verIdx,g_reg,g_resultDetail):installMenu(VER_MAX-g_verIdx,g_reg,g_resultDetail);g_screen=SCR_RESULT;}
+g_resultOk=g_deleteMode?deleteMenu(g_selVer,g_reg,g_resultDetail):installMenu(g_selVer,g_reg,g_resultDetail);g_screen=SCR_RESULT;}
 static int g_hold[4]={0,0,0,0};
 static bool dirEvent(unsigned cur,unsigned prev,unsigned mask,int i){if(cur&mask){if(!(prev&mask)){g_hold[i]=0;return true;}++g_hold[i];return g_hold[i]>25&&(g_hold[i]%8)==0;}g_hold[i]=0;return false;}
 static void handleInput(unsigned cur,unsigned prev){unsigned pressed=cur&~prev;
@@ -215,23 +214,13 @@ bool up=dirEvent(cur,prev,ORBIS_PAD_BUTTON_UP,0),dn=dirEvent(cur,prev,ORBIS_PAD_
 bool ok=pressed&ORBIS_PAD_BUTTON_CROSS,back=pressed&ORBIS_PAD_BUTTON_CIRCLE;
 int n=(int)g_menus.size();
 switch(g_screen){
-case SCR_VERSIONS:{
-int cells=g_deleteMode?VER_COUNT:VER_COUNT+1;
-if(lf)g_verIdx=(g_verIdx+cells-1)%cells;
-if(rt)g_verIdx=(g_verIdx+1)%cells;
-if(up)g_verIdx=(g_verIdx+cells-5)%cells;
-if(dn)g_verIdx=(g_verIdx+5)%cells;
-if(ok){
-if(!g_deleteMode&&g_verIdx==VER_COUNT){g_deleteMode=true;g_verIdx=0;}
-else{rebuildMenus(VER_MAX-g_verIdx);g_menuIdx=0;g_screen=SCR_MENU;}}
-if(back&&g_deleteMode){g_deleteMode=false;g_verIdx=0;}
-break;}
+case SCR_VERSIONS:{buildCells();if(lf)moveCell(-1,0);if(rt)moveCell(1,0);if(up)moveCell(0,-1);if(dn)moveCell(0,1);if(ok&&!g_cells.empty()){VCell&c=g_cells[g_cellIdx];if(c.kind==2){g_deleteMode=true;buildCells();g_cellIdx=0;}else if(c.kind==1){g_screen=SCR_TELE;}else{g_selVer=c.ver;rebuildMenus(g_selVer);g_menuIdx=0;g_reg=(g_selVer==44?1:0);g_screen=SCR_MENU;}}if(back&&g_deleteMode){g_deleteMode=false;buildCells();g_cellIdx=0;}break;}
 case SCR_MENU:
 if(n>0){if(up)g_menuIdx=(g_menuIdx+n-1)%n;if(dn)g_menuIdx=(g_menuIdx+1)%n;}
-if(ok&&n>0){g_reg=0;g_screen=SCR_REGION;}
+if(ok&&n>0){g_reg=(g_selVer==44?1:0);g_screen=SCR_REGION;}
 if(back){g_screen=g_deleteMode?SCR_VERSIONS:SCR_VERSIONS;if(g_deleteMode)g_deleteMode=false;}break;
 case SCR_REGION:
-if(up||dn)g_reg^=1;
+if(g_selVer!=45&&g_selVer!=44){if(up||dn)g_reg^=1;}
 if(ok){g_detailSel=0;g_screen=SCR_DETAIL;}
 if(back)g_screen=SCR_MENU;break;
 case SCR_DETAIL:
@@ -249,6 +238,6 @@ int pad=scePadOpen(userId,0,0,NULL);trace("user ok");if(pad<0){trace("pad open f
 for(;;){OrbisPadData pd;memset(&pd,0,sizeof(pd));unsigned cur=0;
 if(pad>=0&&scePadReadState(pad,&pd)==0)cur=pd.buttons;
 handleInput(cur,prev);
-switch(g_screen){case SCR_VERSIONS:drawVersions();break;case SCR_MENU:drawMenu();break;case SCR_REGION:drawRegion();break;case SCR_DETAIL:drawDetail();break;default:drawResult();break;}
+switch(g_screen){case SCR_VERSIONS:drawVersions();break;case SCR_MENU:drawMenu();break;case SCR_REGION:drawRegion();break;case SCR_DETAIL:drawDetail();break;case SCR_TELE:drawTelegram();break;default:drawResult();break;}
 g_scene->SubmitFlip(frameID);g_scene->FrameWait(frameID);g_scene->FrameBufferSwap();++frameID;prev=cur;}
 return 0;}
